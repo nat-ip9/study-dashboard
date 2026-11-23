@@ -394,7 +394,6 @@ details.acc summary:hover{background:var(--surface-2)}
 #bubblesCanvas{display:block;width:100%;height:100%}
 .d-bubbles-hint{position:absolute;bottom:10px;left:0;right:0;text-align:center;font-size:10px;color:var(--d-text-dim);opacity:.55;pointer-events:none;letter-spacing:.5px}
 
-/* Planning - Opportunities */
 .opp-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;transition:.14s}
 .opp-card:hover{border-color:color-mix(in srgb,var(--primary) 30%,var(--border))}
 .opp-head{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap}
@@ -416,7 +415,6 @@ details.acc summary:hover{background:var(--surface-2)}
 .opp-brag{background:var(--surface-2);border-radius:9px;padding:11px 12px}
 .opp-brag-title{font-size:11px;font-weight:750;color:var(--muted);letter-spacing:.6px;text-transform:uppercase;margin-bottom:8px}
 
-/* Planning - Roadmap */
 .rm-section + .rm-section{margin-top:14px}
 .ib-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
 .ib-cell{background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:11px 12px;transition:.14s}
@@ -663,6 +661,22 @@ const OPP_CHECKLIST = [
   {id:'fee',         label:'報名費'},
   {id:'scholarship', label:'獎學金資訊'}
 ];
+
+/* 考試計劃分類 */
+const ASSESS_TYPES = [
+  {id:'exam',         icon:'📝', label:'Exam 考試',           color:'#ef4444'},
+  {id:'project',      icon:'📂', label:'Project 專題',        color:'#3b82f6'},
+  {id:'portfolio',    icon:'🎨', label:'Portfolio 作品集',    color:'#8b5cf6'},
+  {id:'presentation', icon:'🎤', label:'Presentation 演示',   color:'#f59e0b'},
+  {id:'essay',        icon:'📄', label:'Essay / Report 論文', color:'#10b981'},
+  {id:'lab',          icon:'🧪', label:'Lab / Practical 實驗',color:'#14b8a6'}
+];
+const assessTypeDef = id => ASSESS_TYPES.find(t => t.id === (id || 'exam')) || ASSESS_TYPES[0];
+const assessTypePill = id => {
+  const d = assessTypeDef(id);
+  return `<span class="pill" style="background:${d.color}1f;color:${d.color}">${d.icon} ${d.label}</span>`;
+};
+
 const IBDP_GROUPS = [
   {id:'g1', name:'Group 1 · 語言與文學'},
   {id:'g2', name:'Group 2 · 語言習得'},
@@ -712,14 +726,15 @@ const DEFAULT_STATE = {
     {id:'a5', name:'Math Indices Practice Set', subject:'Math', status:'未開始 Not Started', due:'2026-10-05', time:'40 min', remarks:'Exercise 7B'}
   ],
   assessments:[
-    {id:'e1', name:'Chemistry Crit B', subject:'Sciences', criteria:'B', due:'2026-09-21', dueNote:'', progress:50, remarks:''},
-    {id:'e2', name:'English Analytical Assessment', subject:'English', criteria:'A, B, D', due:'2026-09-22', dueNote:'', progress:20, remarks:''},
-    {id:'e3', name:'人文劇本評估 Drama Script', subject:'Humanities', criteria:'A, C, D', due:'2026-09-28', dueNote:'', progress:60, remarks:''},
-    {id:'e4', name:'分析寫作 Analytical Writing', subject:'Chinese', criteria:'A', due:'2026-09-28', dueNote:'', progress:0, remarks:''},
-    {id:'e5', name:'Lab Assessment', subject:'Biotech', criteria:'—', due:null, dueNote:'Late 7B – Early 8A', progress:0, remarks:'Date TBC'},
-    {id:'e6', name:'Indices', subject:'Math', criteria:'A', due:'2026-10-22', dueNote:'', progress:0, remarks:''},
-    {id:'e7', name:'English Creative Writing', subject:'English', criteria:'—', due:null, dueNote:'November', progress:0, remarks:''}
+    {id:'e1', name:'Chemistry Crit B', subject:'Sciences', type:'lab', criteria:'B', due:'2026-09-21', dueNote:'', progress:50, remarks:''},
+    {id:'e2', name:'English Analytical Assessment', subject:'English', type:'essay', criteria:'A, B, D', due:'2026-09-22', dueNote:'', progress:20, remarks:''},
+    {id:'e3', name:'人文劇本評估 Drama Script', subject:'Humanities', type:'project', criteria:'A, C, D', due:'2026-09-28', dueNote:'', progress:60, remarks:''},
+    {id:'e4', name:'分析寫作 Analytical Writing', subject:'Chinese', type:'essay', criteria:'A', due:'2026-09-28', dueNote:'', progress:0, remarks:''},
+    {id:'e5', name:'Lab Assessment', subject:'Biotech', type:'lab', criteria:'—', due:null, dueNote:'Late 7B – Early 8A', progress:0, remarks:'Date TBC'},
+    {id:'e6', name:'Indices', subject:'Math', type:'exam', criteria:'A', due:'2026-10-22', dueNote:'', progress:0, remarks:''},
+    {id:'e7', name:'English Creative Writing', subject:'English', type:'portfolio', criteria:'—', due:null, dueNote:'November', progress:0, remarks:''}
   ],
+  assessTypeFilter:'All',
   planningTab:'opps',
   oppFilterCat:'All',
   oppFilterStatus:'All',
@@ -778,6 +793,13 @@ function normalizeState(raw){
   if (!Array.isArray(merged.srp)) merged.srp = [];
   if (!Array.isArray(merged.assignments)) merged.assignments = [];
   if (!Array.isArray(merged.assessments)) merged.assessments = [];
+  merged.assessments = merged.assessments.map(a => {
+    if (!a || typeof a !== 'object') return null;
+    if (!a.id) a.id = uid();
+    if (!ASSESS_TYPES.find(t => t.id === a.type)) a.type = 'exam';
+    return a;
+  }).filter(Boolean);
+  if (typeof merged.assessTypeFilter !== 'string') merged.assessTypeFilter = 'All';
   if (!Array.isArray(merged.wrongBook)) merged.wrongBook = [];
   merged.wrongBook = merged.wrongBook.map(w => {
     if (!w || typeof w !== 'object') return null;
@@ -789,7 +811,6 @@ function normalizeState(raw){
   if (!merged.detoxVolumes || typeof merged.detoxVolumes !== 'object'){
     merged.detoxVolumes = { rain:0, waves:0, fire:0, coffee:0, forest:0, chime:0 };
   }
-
   if (!Array.isArray(merged.opportunities)) merged.opportunities = [];
   merged.opportunities = merged.opportunities.map(o => {
     if (!o || typeof o !== 'object') return null;
@@ -801,7 +822,6 @@ function normalizeState(raw){
     if (!o.deadline) o.deadline = null;
     return o;
   }).filter(Boolean);
-
   if (!merged.ibSubjects || typeof merged.ibSubjects !== 'object') merged.ibSubjects = {};
   IBDP_GROUPS.forEach(g => {
     if (!merged.ibSubjects[g.id] || typeof merged.ibSubjects[g.id] !== 'object'){
@@ -809,7 +829,6 @@ function normalizeState(raw){
     }
     if (!['HL','SL'].includes(merged.ibSubjects[g.id].level)) merged.ibSubjects[g.id].level = 'HL';
   });
-
   if (!Array.isArray(merged.ideas)) merged.ideas = [];
   merged.ideas = merged.ideas.map(x => {
     if (!x || typeof x !== 'object') return null;
@@ -834,11 +853,9 @@ function normalizeState(raw){
     if (!x.id) x.id = uid();
     return x;
   }).filter(Boolean);
-
   if (typeof merged.planningTab !== 'string') merged.planningTab = 'opps';
   if (!merged.oppFilterCat) merged.oppFilterCat = 'All';
   if (!merged.oppFilterStatus) merged.oppFilterStatus = 'All';
-
   return merged;
 }
 
@@ -860,9 +877,7 @@ function save(touch = true){
    ===================================================================== */
 const isFinished = a => /完成|已繳|finished|submitted/i.test(a.status || '');
 
-function srpDates(item){
-  return item.start ? REV_OFFSETS.map(o => addDays(item.start, o)) : [];
-}
+function srpDates(item){ return item.start ? REV_OFFSETS.map(o => addDays(item.start, o)) : []; }
 function srpDueOn(date){
   const out = [];
   state.srp.forEach(it => {
@@ -897,7 +912,7 @@ function assessSuggest(a){
   if (!a.due) return '📌 先確認評估日期，再納入規劃。';
   const d = diffDays(todayISO(), a.due);
   if (d < 0) return '⚠️ 已過期，請立即與老師確認補交安排。';
-  if (d <= 7) return `🔔 距離考試僅剩 ${d} 天，建議密集複習！`;
+  if (d <= 7) return `🔔 距離提交僅剩 ${d} 天，建議密集準備！`;
   if (d <= 14) return '📌 考前兩週，可開始規劃此科知識點。';
   return '✅ 時間充裕，先建立知識點清單。';
 }
@@ -949,11 +964,12 @@ function collectInbox(){
     const d = diffDays(t, a.due);
     if (d < 0 || d > 7) return;
     if ((a.progress || 0) >= 80) return;
+    const td = assessTypeDef(a.type);
     raw.push({
       entityKey: 'assess:' + a.id, isSuggestion: false,
       id: 'assess-' + a.id, type: 'assess', sourceId: a.id,
-      icon: '📚', text: a.name, sub: `剩 ${d} 天 · 準備 ${a.progress || 0}%`,
-      source: 'assess', sourceLabel: '考試計劃',
+      icon: td.icon, text: a.name, sub: `剩 ${d} 天 · 準備 ${a.progress || 0}%`,
+      source: 'assess', sourceLabel: `${td.label}`,
       tone: d <= 3 ? 'danger' : 'warn', canCheck: false
     });
   });
@@ -999,7 +1015,7 @@ function collectInbox(){
       raw.push({
         entityKey: 'assess:' + a.id, isSuggestion: true,
         id: 'smart-assess-7d-' + a.id,
-        text: `開始密集複習（距考試 7 天）`,
+        text: `開始密集準備（距提交 7 天）`,
         tone: 'warn'
       });
     }
@@ -1007,7 +1023,7 @@ function collectInbox(){
       raw.push({
         entityKey: 'assess:' + a.id, isSuggestion: true,
         id: 'smart-assess-1d-' + a.id,
-        text: `最後檢查（明天考試）`,
+        text: `最後檢查（明天提交）`,
         tone: 'urgent'
       });
     }
@@ -1031,13 +1047,9 @@ function collectInbox(){
     const key = item.entityKey;
     if (!groups.has(key)) groups.set(key, { main: null, suggestions: [] });
     const g = groups.get(key);
-    if (item.isSuggestion){
-      g.suggestions.push(item.text);
-    } else if (!g.main){
-      g.main = item;
-    }
+    if (item.isSuggestion){ g.suggestions.push(item.text); }
+    else if (!g.main){ g.main = item; }
   }
-
   const items = [];
   for (const [key, g] of groups){
     if (g.main){
@@ -1053,7 +1065,6 @@ function collectInbox(){
       });
     }
   }
-
   const order = { danger: 0, urgent: 1, warn: 2, info: 3, ok: 4 };
   items.sort((a, b) => order[a.tone] - order[b.tone]);
   return items;
@@ -1094,12 +1105,10 @@ const RC_SUBJECTS = [
     }
   }
 ];
-
 function ibGradeFromTotal(total, cuts){
   for (let i = 0; i < cuts.length; i++) if (total >= cuts[i]) return 7 - i;
   return 1;
 }
-
 function avgPerCriterion(recs, count){
   return [...Array(count)].map((_, i) => {
     const vals = recs.map(r => (r.scores || [])[i])
@@ -1108,7 +1117,6 @@ function avgPerCriterion(recs, count){
     return Math.floor(vals.reduce((a, b) => a + b, 0) / vals.length);
   });
 }
-
 function calcBiotech(def, recs){
   const mainRecs = recs.filter(r => (r.variant || 'main') === 'main');
   const labRecs  = recs.filter(r => r.variant === 'lab');
@@ -1134,21 +1142,16 @@ function calcBiotech(def, recs){
     combinedTotal = Math.round(((mainTotal + lab50Total) / 2) * 10) / 10;
     combinedGrade = ibGradeFromTotal(combinedTotal, [44,38,30,24,16,10]);
     combinedSource = 'both';
-  } else if (mainComplete) {
-    combinedTotal = mainTotal; combinedGrade = mainGrade; combinedSource = 'main';
-  } else if (labComplete) {
-    combinedTotal = lab50Total; combinedGrade = labGrade; combinedSource = 'lab';
-  }
+  } else if (mainComplete) { combinedTotal = mainTotal; combinedGrade = mainGrade; combinedSource = 'main'; }
+  else if (labComplete) { combinedTotal = lab50Total; combinedGrade = labGrade; combinedSource = 'lab'; }
   return {
     def, isBiotech: true,
     main: { avgs: mainAvgs, total: mainTotal, complete: mainComplete, grade: mainGrade, count: mainRecs.length, filledCount: mainFilled.length },
     lab: { avgs8: lab8Avgs, total8: lab8Total, total50: lab50Total, complete: labComplete, grade: labGrade, count: labRecs.length, filledCount: lab8Filled.length },
     combined: { total: combinedTotal, grade: combinedGrade, source: combinedSource },
-    count: recs.length,
-    filledCount: mainFilled.length + lab8Filled.length
+    count: recs.length, filledCount: mainFilled.length + lab8Filled.length
   };
 }
-
 function rcCalc(){
   const grades = state.reportGrades || [];
   return RC_SUBJECTS.map(def => {
@@ -1163,7 +1166,6 @@ function rcCalc(){
     return { def, avgs, total, complete, grade, count: recs.length, filledCount: filled.length, avgScore };
   });
 }
-
 function rcStatsHTML(){
   const subjData = rcCalc();
   let sumAll = 0, cntAll = 0;
@@ -1195,7 +1197,6 @@ function rcStatsHTML(){
       <div><div class="stat-val">${sumDisplay}</div><div class="stat-lbl">標準化總分（${cntAll}）</div></div></div>
   `;
 }
-
 function rcStandardRow(sd){
   const cells = [...Array(5)].map((_, i) => {
     if (i >= sd.def.crit.length) return `<td style="text-align:center" class="tiny muted">·</td>`;
@@ -1220,7 +1221,6 @@ function rcStandardRow(sd){
     <td style="text-align:right" class="tiny muted">${sd.count ? sd.count + ' 筆' : '—'}</td>
   </tr>`;
 }
-
 function rcBiotechRow(sd){
   const { main, lab, combined } = sd;
   const hasMain = main.filledCount > 0;
@@ -1264,26 +1264,18 @@ function rcBiotechRow(sd){
     <td style="text-align:right" class="tiny muted">${sd.count ? sd.count + ' 筆' : '—'}</td>
   </tr>`;
 }
-
 function rcSummaryHTML(){
   const subjData = rcCalc();
   const rows = subjData.map(sd => sd.isBiotech ? rcBiotechRow(sd) : rcStandardRow(sd)).join('');
   return `<div class="scroll-x"><table class="tbl" style="min-width:680px">
     <thead><tr>
-      <th>科目</th>
-      <th style="text-align:center">A/I</th>
-      <th style="text-align:center">B/II</th>
-      <th style="text-align:center">C/III</th>
-      <th style="text-align:center">D/IV</th>
-      <th style="text-align:center">E/V</th>
-      <th style="text-align:center">平均</th>
-      <th style="text-align:center">等級</th>
-      <th style="text-align:right">紀錄</th>
+      <th>科目</th><th style="text-align:center">A/I</th><th style="text-align:center">B/II</th>
+      <th style="text-align:center">C/III</th><th style="text-align:center">D/IV</th><th style="text-align:center">E/V</th>
+      <th style="text-align:center">平均</th><th style="text-align:center">等級</th><th style="text-align:right">紀錄</th>
     </tr></thead>
     <tbody>${rows}</tbody>
   </table></div>`;
 }
-
 function refreshReportSummary(){
   const s = document.getElementById('rcStats');
   const m = document.getElementById('rcSummary');
@@ -1295,7 +1287,6 @@ function refreshReportSummary(){
    CLOUD SYNC
    ===================================================================== */
 const CLOUD_CFG_KEY = 'nathan-cloud-cfg-v1';
-
 const Cloud = {
   cfg: {
     provider: 'supabase', auto: true, intervalSec: 60,
@@ -1304,7 +1295,6 @@ const Cloud = {
     custom:   { url: '', token: '' }
   },
   timer: null, busy: false, lastSyncAt: 0, status: 'idle', message: '',
-
   load(){
     try{
       const raw = localStorage.getItem(CLOUD_CFG_KEY);
@@ -1323,7 +1313,6 @@ const Cloud = {
     if (c.provider === 'custom')   return !!c.custom.url;
     return false;
   },
-
   async pull(){
     const c = this.cfg;
     if (c.provider === 'supabase'){
@@ -1347,17 +1336,13 @@ const Cloud = {
     }
     throw new Error('未設定同步');
   },
-
   async push(data){
     const c = this.cfg;
     if (c.provider === 'supabase'){
       const base = c.supabase.url.replace(/\/+$/,'');
       const r = await fetch(`${base}/rest/v1/study_state`, {
         method: 'POST',
-        headers: {
-          apikey: c.supabase.anonKey, Authorization: `Bearer ${c.supabase.anonKey}`,
-          'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal'
-        },
+        headers: { apikey: c.supabase.anonKey, Authorization: `Bearer ${c.supabase.anonKey}`, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' },
         body: JSON.stringify([{ room: c.supabase.roomId, data, updated_at: new Date().toISOString() }])
       });
       if (!r.ok) throw new Error(`push HTTP ${r.status}`);
@@ -1383,7 +1368,6 @@ const Cloud = {
     }
     throw new Error('未設定同步');
   },
-
   async sync(silent){
     if (!this.configured || this.busy) return;
     this.busy = true; this.setStatus('syncing', '同步中…');
@@ -1410,7 +1394,6 @@ const Cloud = {
       this.setStatus('error', err.message || '同步失敗');
     }finally{ this.busy = false; this.renderChip(); }
   },
-
   async forcePush(){
     if (!this.configured) { toast('⚠️ 尚未設定同步'); return; }
     this.busy = true; this.setStatus('syncing', '上傳中…');
@@ -1442,7 +1425,6 @@ const Cloud = {
     }catch(e){ this.setStatus('error', e.message); toast('⚠️ 下載失敗'); }
     finally{ this.busy = false; this.renderChip(); }
   },
-
   setStatus(s, msg){
     this.status = s; this.message = msg || '';
     this.renderChip();
@@ -1491,7 +1473,6 @@ const Cloud = {
     }catch(e){ toast('⚠️ 建立失敗：' + e.message); }
   }
 };
-
 Cloud.load();
 
 /* =====================================================================
@@ -1512,7 +1493,7 @@ const NAV = [
 ];
 
 /* =====================================================================
-   DETOX
+   DETOX — Quotes / Ambience / Bubbles
    ===================================================================== */
 const DETOX_QUOTES = [
   {zh:'你已經很努力了。', en:"You've already done enough."},
@@ -2005,7 +1986,7 @@ VIEWS.master = function(){
       <p>${fmtLong(t)} · ${todayTasks.length ? `今日有 <b>${todayTasks.length}</b> 項待辦` : '今日暫無待辦'}。</p>
       <div class="hero-chips">
         <span>✅ ${doneToday}/${todayTasks.length || 0}</span>
-        <span>📚 考試 ${upcomingAssess.length} 場</span>
+        <span>📚 評估 ${upcomingAssess.length} 項</span>
         <span>🧭 機會 ${nearOpps.length} 個</span>
       </div>
     </div>
@@ -2024,7 +2005,7 @@ VIEWS.master = function(){
       <div><div class="stat-val">${doneToday}<span class="muted" style="font-size:13px">/${todayTasks.length}</span></div>
       <div class="stat-lbl">今日待辦</div></div></div>
     <div class="stat"><div class="stat-icon" style="background:rgba(16,185,129,.13)">📚</div>
-      <div><div class="stat-val">${upcomingAssess.length}</div><div class="stat-lbl">待考評估</div></div></div>
+      <div><div class="stat-val">${upcomingAssess.length}</div><div class="stat-lbl">待完成評估</div></div></div>
     <div class="stat"><div class="stat-icon" style="background:rgba(245,158,11,.14)">✍️</div>
       <div><div class="stat-val">${nearAssign.length}</div><div class="stat-lbl">待辦作業</div></div></div>
     <div class="stat"><div class="stat-icon" style="background:rgba(139,92,246,.13)">🧭</div>
@@ -2044,11 +2025,15 @@ VIEWS.master = function(){
         const d = diffDays(t, a.due);
         const p = a.progress || 0;
         const cls = d <= 3 ? 'danger' : d <= 10 ? 'warn' : 'ok';
+        const td = assessTypeDef(a.type);
         return `<div class="item" style="flex-direction:column;align-items:stretch;gap:6px">
           <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start">
             <div class="item-main">
               <div class="item-title">${esc(a.name)}</div>
-              <div class="item-meta">${subjBadge(a.subject)}<span>${fmtMD(a.due)}</span>${a.criteria && a.criteria!=='—' ? `<span>Crit ${esc(a.criteria)}</span>` : ''}</div>
+              <div class="item-meta">
+                <span class="pill" style="background:${td.color}1f;color:${td.color};font-size:10px">${td.icon} ${td.label.split(' ')[0]}</span>
+                ${subjBadge(a.subject)}<span>${fmtMD(a.due)}</span>${a.criteria && a.criteria!=='—' ? `<span>Crit ${esc(a.criteria)}</span>` : ''}
+              </div>
             </div>
             <div style="text-align:right;flex:0 0 auto">
               <div style="font-size:18px;font-weight:800;line-height:1;color:${d<=3?'var(--danger)':d<=10?'var(--warn)':'var(--ok)'}">${d}</div>
@@ -2058,7 +2043,7 @@ VIEWS.master = function(){
           <div class="bar"><div class="bar-fill ${cls}" style="width:${p}%"></div></div>
         </div>`;
       }).join('')}</div>`
-    : `<div class="empty"><b>🎉 暫無近期考試</b></div>`;
+    : `<div class="empty"><b>🎉 暫無近期評估</b></div>`;
 
   const assignList = nearAssign.length
     ? `<div class="list">${nearAssign.slice(0,5).map(a => {
@@ -2110,7 +2095,7 @@ VIEWS.master = function(){
     </div>
     <div class="stack">
       <div class="card">
-        <div class="card-head"><div class="card-title">📚 即將到來的考試</div>
+        <div class="card-head"><div class="card-title">📚 即將到來的評估</div>
           <button class="btn btn-sm" data-nav="assess">全部 →</button></div>
         ${assessList}
       </div>
@@ -2336,14 +2321,28 @@ VIEWS.assign = function(){
 
 VIEWS.assess = function(){
   const t = todayISO();
+  const typeFilter = state.assessTypeFilter || 'All';
   const sorted = [...state.assessments].sort((a, b) => {
     if (!a.due && !b.due) return 0;
     if (!a.due) return 1;
     if (!b.due) return -1;
     return a.due.localeCompare(b.due);
   });
+  const filtered = sorted.filter(a => typeFilter === 'All' || (a.type || 'exam') === typeFilter);
 
-  const cards = sorted.map(a => {
+  const typeCounts = {};
+  ASSESS_TYPES.forEach(x => typeCounts[x.id] = 0);
+  sorted.forEach(a => { const k = a.type || 'exam'; if (typeCounts[k] !== undefined) typeCounts[k]++; });
+
+  const typeChips = [
+    `<button class="chip ${typeFilter==='All'?'active':''}" data-act="assess-filter-type" data-type="All">全部 (${sorted.length})</button>`
+  ].concat(ASSESS_TYPES.map(ty => {
+    const n = typeCounts[ty.id] || 0;
+    return `<button class="chip ${typeFilter===ty.id?'active':''}" data-act="assess-filter-type" data-type="${ty.id}">${ty.icon} ${ty.label} <span style="opacity:.65">(${n})</span></button>`;
+  })).join('');
+
+  const cards = filtered.map(a => {
+    const typeDef = assessTypeDef(a.type);
     const st = assessStatus(a);
     const p = a.progress || 0;
     const hasDue = !!a.due;
@@ -2384,11 +2383,12 @@ VIEWS.assess = function(){
         </div>`;
     }
 
-    return `<div class="card" style="display:flex;flex-direction:column;gap:10px">
+    return `<div class="card" style="display:flex;flex-direction:column;gap:10px;border-left:3px solid ${typeDef.color}">
       <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start">
         <div style="min-width:0">
           <div style="font-size:14.5px;font-weight:750">${esc(a.name)}</div>
           <div class="item-meta" style="margin-top:5px">
+            ${assessTypePill(a.type)}
             ${subjBadge(a.subject)}
             ${a.criteria && a.criteria !== '—' ? `<span class="pill muted">Crit ${esc(a.criteria)}</span>` : ''}
             <span>${hasDue ? fmtMD(a.due) : (a.dueNote || 'TBD')}</span>
@@ -2421,11 +2421,13 @@ VIEWS.assess = function(){
     </div>`;
   }).join('');
 
-  const body = sorted.length
+  const body = filtered.length
     ? `<div class="grid g-2">${cards}</div>`
-    : `<div class="card"><div class="empty"><b>尚無考試</b></div></div>`;
+    : `<div class="card"><div class="empty"><b>${sorted.length === 0 ? '尚無評估' : '沒有符合篩選的評估'}</b></div></div>`;
 
   const urgent = sorted.filter(a => a.due && diffDays(t, a.due) >= 0 && diffDays(t, a.due) <= 7).length;
+  const examCount = sorted.filter(a => (a.type || 'exam') === 'exam').length;
+  const nonExamCount = sorted.length - examCount;
 
   return `
   <div class="grid g-4" style="margin-bottom:14px">
@@ -2433,16 +2435,27 @@ VIEWS.assess = function(){
       <div><div class="stat-val">${sorted.length}</div><div class="stat-lbl">總評估</div></div></div>
     <div class="stat"><div class="stat-icon" style="background:rgba(225,29,72,.13)">🔔</div>
       <div><div class="stat-val">${urgent}</div><div class="stat-lbl">7 天內</div></div></div>
-    <div class="stat"><div class="stat-icon" style="background:rgba(16,185,129,.13)">✅</div>
-      <div><div class="stat-val">${sorted.filter(a => (a.progress||0) >= 80).length}</div><div class="stat-lbl">準備充分</div></div></div>
-    <div class="stat"><div class="stat-icon" style="background:rgba(245,158,11,.14)">📝</div>
-      <div><div class="stat-val">${sorted.filter(a => (a.progress||0) < 50).length}</div><div class="stat-lbl">進度落後</div></div></div>
+    <div class="stat"><div class="stat-icon" style="background:rgba(59,130,246,.13)">📝</div>
+      <div><div class="stat-val">${examCount}</div><div class="stat-lbl">Exam 考試</div></div></div>
+    <div class="stat"><div class="stat-icon" style="background:rgba(245,158,11,.14)">🎯</div>
+      <div><div class="stat-val">${nonExamCount}</div><div class="stat-lbl">其他類型</div></div></div>
+  </div>
+
+  <div class="card" style="margin-bottom:12px">
+    <div class="card-head">
+      <div class="card-title">🎯 類型篩選</div>
+      <span class="tiny muted">依分類查看</span>
+    </div>
+    <div class="chip-row">${typeChips}</div>
   </div>
 
   <div class="card" style="margin-bottom:12px">
     <div class="card-head"><div class="card-title">➕ 新增評估</div></div>
     <div class="form-row">
       <input class="input" id="evName" placeholder="評估名稱" style="flex:1 1 220px">
+      <select class="input" id="evType" style="flex:0 0 190px">
+        ${ASSESS_TYPES.map(t2 => `<option value="${t2.id}">${t2.icon} ${t2.label}</option>`).join('')}
+      </select>
       <select class="input" id="evSubj" style="flex:0 0 120px">${state.subjects.map(s => `<option>${esc(s)}</option>`).join('')}</select>
       <input class="input" id="evCrit" placeholder="評分準則 e.g. A, B, D" style="flex:0 0 160px">
       <input class="input" type="date" id="evDue" style="flex:0 0 150px">
@@ -2697,7 +2710,7 @@ VIEWS.report = function(){
 };
 
 /* =====================================================================
-   PLANNING — 課外機會 & IBDP 藍圖
+   PLANNING
    ===================================================================== */
 function renderOppCard(o, t){
   const cat = OPP_CATEGORIES.find(c => c.id === o.category) || OPP_CATEGORIES[0];
@@ -3236,36 +3249,37 @@ VIEWS.guide = function(){
     [
       ['🌅 早晨', '打開主控台看「今日要做」', '一頁看完今天所有事'],
       ['🏫 課間', '對照課表與作業進度', '把握零碎時間'],
-      ['🌆 放學後', '① 檢查作業 ② 新增今日完成事項 ③ 更新考試進度', '不累積、不遺漏'],
+      ['🌆 放學後', '① 檢查作業 ② 新增今日完成事項 ③ 更新評估進度', '不累積、不遺漏'],
       ['🌙 睡前', '快速回顧今天學到的一個重點', '鞏固當天所學']
     ]))}
 
   ${sec('二、每週例行流程', '約 15–20 分鐘', tbl(
     ['步驟', '動作', '目的'],
     [
-      ['1️⃣ 檢查作業與考試', '檢視下週所有到期項目', '避免臨時抱佛腳'],
+      ['1️⃣ 檢查作業與評估', '檢視下週所有到期項目', '避免臨時抱佛腳'],
       ['2️⃣ 更新機會追蹤', '看「未來規劃」中有無截止日逼近的項目', '提前準備材料'],
       ['3️⃣ 探索藍圖', '每週一次看 IB 選課沙盤與靈感池', '把想法結構化'],
       ['4️⃣ 設定下週目標', '寫下 2–3 個具體目標', '有方向地前進']
     ]))}
 
-  ${sec('三、課外機會怎麼用', 'Brag Sheet 養成', tbl(
+  ${sec('三、評估分類怎麼用', 'Exam / Project / Portfolio / Presentation / Essay / Lab', tbl(
+    ['類型', '適用情境'],
+    [
+      ['📝 Exam 考試', '紙筆測驗、單元考、期末考'],
+      ['📂 Project 專題', '跨週的探究、MYP 個人項目、研究報告'],
+      ['🎨 Portfolio 作品集', '設計、藝術、寫作作品集的累積與提交'],
+      ['🎤 Presentation 演示', '口頭報告、演講、海報展示'],
+      ['📄 Essay / Report 論文', '分析性寫作、研究報告、書面作業'],
+      ['🧪 Lab / Practical 實驗', '科學實驗、技能操作、實務評量']
+    ]))}
+
+  ${sec('四、課外機會怎麼用', 'Brag Sheet 養成', tbl(
     ['時機', '動作', '目的'],
     [
       ['發現新機會', '加入「課外機會」、填截止日', '系統自動倒數提醒'],
       ['準備階段', '勾選申請清單：Essay、推薦信、成績單…', '不漏任何材料'],
       ['完成之後', '填寫參與時數 + 核心收穫反思', 'G11/G12 申請時直接調用'],
       ['14 天內截止', '主控台會自動提醒', '不再錯過 deadline']
-    ]))}
-
-  ${sec('四、IBDP 與大學藍圖', '長期方向', tbl(
-    ['區塊', '用途'],
-    [
-      ['IBDP 選課沙盤', '模擬六大學科組 3 HL + 3 SL，並記錄對應科系'],
-      ['探究靈感池', '隨手記下 PP / EE / IA 的研究題目，避免開題空白'],
-      ['目標大學 Wishlist', '記錄夢校、地區、IB 門檻、HL 要求'],
-      ['標化考試規劃', 'SAT / IELTS / TOEFL 的目標分數與日期'],
-      ['年級時間軸', 'G9 探索 → G10 PP & 選課 → G11 CAS & EE → G12 早申']
     ]))}
 
   ${sec('五、成績單與 Biotech Lab', 'MYP 換算', tbl(
@@ -3276,7 +3290,7 @@ VIEWS.guide = function(){
       ['Biotech Lab', '4 個 Criterion（Self Management／Collaboration／Time Management／Lab Safety），每項 0–5，總分 20'],
       ['Lab → 8 分制', '每項 × 1.6，變成每項 0–8，總分 32（IB MYP 8 分制）'],
       ['Lab → 50 分制', '32 分制 → 依 50/32 換算為 50 分制'],
-      ['Biotech 合併', '(Main 50分制 + Lab 50分制) / 2 → 對應 1–7 等級；彙總表只顯示平均分']
+      ['Biotech 合併', '(Main 50分制 + Lab 50分制) / 2 → 對應 1–7 等級']
     ]))}
   `;
 };
@@ -3403,7 +3417,7 @@ VIEWS.settings = function(){
 
   <div class="card">
     <div class="card-head"><div class="card-title">ℹ️ 關於</div></div>
-    <div class="kv"><span>版本 Version</span><b>3.8（未來規劃）</b></div>
+    <div class="kv"><span>版本 Version</span><b>3.9（考試分類）</b></div>
     <div class="kv"><span>適用 For</span><b>IB MYP Grade 9</b></div>
     <div class="kv"><span>儲存 Storage</span><b>Local + Cloud</b></div>
   </div>`;
@@ -3551,6 +3565,7 @@ document.addEventListener('click', e => {
     }
 
     case 'assess-toggle-detail': { const id = el.dataset.id; state.expandedAssessId = state.expandedAssessId === id ? null : id; save(); render(); break; }
+    case 'assess-filter-type': { state.assessTypeFilter = el.dataset.type; save(); render(); break; }
 
     case 'todo-toggle': { const it = state.todos.find(x => x.id === el.dataset.id); if (it){ it.done = !it.done; save(); render(); } break; }
     case 'todo-del': { state.todos = state.todos.filter(x => x.id !== el.dataset.id); save(); render(); break; }
@@ -3626,7 +3641,8 @@ document.addEventListener('click', e => {
     case 'assess-add': {
       const name = $('#evName').value.trim();
       if (!name){ $('#evName').focus(); return; }
-      state.assessments.push({ id: uid(), name, subject: $('#evSubj').value, criteria: $('#evCrit').value.trim() || '—', due: $('#evDue').value || null, dueNote: '', progress: 0, remarks: '' });
+      const typeVal = $('#evType') ? $('#evType').value : 'exam';
+      state.assessments.push({ id: uid(), name, subject: $('#evSubj').value, type: typeVal, criteria: $('#evCrit').value.trim() || '—', due: $('#evDue').value || null, dueNote: '', progress: 0, remarks: '' });
       save(); render();
       toast('✅ 已新增評估');
       break;
@@ -3794,10 +3810,7 @@ document.addEventListener('click', e => {
       const grade = $('#msNewGrade').value.trim();
       const label = $('#msNewLabel').value.trim();
       if (!grade || !label){ toast('⚠️ 請填寫年級與里程碑'); return; }
-      state.milestones.push({
-        id: uid(), grade, label,
-        note: $('#msNewNote').value.trim()
-      });
+      state.milestones.push({ id: uid(), grade, label, note: $('#msNewNote').value.trim() });
       save(); render();
       toast('✅ 已新增里程碑');
       break;
@@ -4179,11 +4192,10 @@ document.addEventListener('touchstart', e => {
 }, {passive:true});
 
 /* =====================================================================
-   8b. 快捷鍵系統 Ctrl+K
+   8b. CmdK
    ===================================================================== */
 const CmdK = {
   overlay: null, input: null, list: null, filtered: [], activeIdx: 0,
-
   commands: [
     {id:'nav-master',    icon:'🏠', label:'主控台 Dashboard',      hint:'', run: () => state.view = 'master'},
     {id:'nav-todo',      icon:'📝', label:'待辦事項 To-Do',        hint:'', run: () => state.view = 'todo'},
@@ -4203,7 +4215,6 @@ const CmdK = {
     {id:'act-export',    icon:'💾', label:'匯出 JSON Export',       hint:'',      run: () => { const b = document.querySelector('[data-act="data-export"]'); b && b.click(); }},
     {id:'act-reset',     icon:'🗑', label:'重設所有資料 Reset',      hint:'',      run: () => { const b = document.getElementById('resetBtn'); b && b.click(); }}
   ],
-
   init(){
     this.overlay = document.getElementById('cmdkOverlay');
     this.input = document.getElementById('cmdkInput');
@@ -4218,7 +4229,6 @@ const CmdK = {
       else if (e.key === 'Enter'){ e.preventDefault(); this.exec(); }
     });
   },
-
   open(){
     if (!this.overlay) return;
     this.overlay.classList.add('open');
@@ -4227,12 +4237,7 @@ const CmdK = {
     this.render();
     setTimeout(() => this.input.focus(), 20);
   },
-
-  close(){
-    if (!this.overlay) return;
-    this.overlay.classList.remove('open');
-  },
-
+  close(){ if (this.overlay) this.overlay.classList.remove('open'); },
   getFiltered(){
     const q = (this.input.value || '').trim().toLowerCase();
     let items = [...this.commands];
@@ -4291,7 +4296,6 @@ const CmdK = {
     if (!q) return items;
     return items.filter(it => it.label.toLowerCase().includes(q) || (it.hint || '').toLowerCase().includes(q));
   },
-
   render(){
     this.filtered = this.getFiltered();
     if (this.activeIdx >= this.filtered.length) this.activeIdx = 0;
@@ -4316,14 +4320,12 @@ const CmdK = {
       });
     });
   },
-
   move(d){
     this.activeIdx += d;
     this.render();
     const active = this.list.querySelector('.cmdk-item.active');
     if (active) active.scrollIntoView({block:'nearest'});
   },
-
   exec(){
     const it = this.filtered[this.activeIdx];
     if (!it) return;
@@ -4331,7 +4333,6 @@ const CmdK = {
     setTimeout(() => { it.run(); save(); render(); }, 60);
   }
 };
-
 CmdK.init();
 
 document.addEventListener('keydown', (e) => {
