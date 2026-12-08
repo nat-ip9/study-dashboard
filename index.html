@@ -333,7 +333,6 @@ details.acc summary:hover{background:var(--surface-2)}
 .detox-head h2{font-size:22px;font-weight:800;letter-spacing:-.3px;color:var(--d-text)}
 .detox-head p{font-size:12px;color:var(--d-text-dim);margin-top:4px;letter-spacing:.5px}
 .detox-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-@media(max-width:900px){.detox-grid{grid-template-columns:1fr}}
 .d-card{background:var(--d-surface);border:1px solid var(--d-border);border-radius:var(--r);padding:20px;transition:.15s}
 .d-card:hover{border-color:rgba(255,154,118,.24)}
 .d-card-title{font-size:12.5px;font-weight:750;letter-spacing:.3px;color:var(--d-text);display:flex;align-items:center;gap:8px;margin-bottom:14px}
@@ -442,6 +441,58 @@ details.acc summary:hover{background:var(--surface-2)}
 .tl-item .tl-del{position:absolute;top:8px;right:8px;opacity:0;transition:.14s}
 .tl-item:hover .tl-del{opacity:1}
 
+/* ---------- Todo Timeline (moved from VIEWS.todo) ---------- */
+.todo-layout{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.timeline-container{padding:0;overflow:hidden;display:flex;flex-direction:column;height:70vh}
+.timeline-grid{position:relative;overflow-y:auto;flex:1}
+.timeline-hour{height:60px;border-bottom:1px dashed var(--border);position:relative}
+.timeline-hour:last-child{border-bottom:none}
+.timeline-hour-label{position:absolute;top:-8px;left:8px;font-size:10px;color:var(--muted);background:var(--surface);padding:0 4px;font-weight:600;z-index:1}
+.timeline-event{position:absolute;left:50px;right:10px;border-radius:6px;padding:4px 8px;font-size:11.5px;background:color-mix(in srgb,var(--primary) 15%,transparent);border-left:3px solid var(--primary);cursor:pointer;overflow:hidden;transition:.2s;z-index:2;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.timeline-event:hover{background:color-mix(in srgb,var(--primary) 25%,transparent)}
+.timeline-event.done{background:var(--surface-3);border-left-color:var(--muted);opacity:.6}
+.timeline-event.done div{text-decoration:line-through;color:var(--muted)}
+.timeline-now{position:absolute;left:0;right:0;height:2px;background:var(--danger);z-index:3;pointer-events:none}
+.timeline-now::before{content:'';position:absolute;left:40px;top:-4px;width:10px;height:10px;border-radius:99px;background:var(--danger)}
+
+/* ---------- Review Timer ---------- */
+.review-hero{background:linear-gradient(120deg,var(--primary) 0%,var(--primary-2) 100%);border-radius:var(--r);padding:22px 24px;color:#fff;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.review-hero-left{flex:1;min-width:0}
+.review-timer-display{font-size:52px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-2px;line-height:1}
+.review-timer-sub{font-size:12px;opacity:.85;font-weight:600;letter-spacing:.4px;margin-top:8px}
+.review-right{display:flex;flex-direction:column;gap:10px;align-items:flex-end}
+.review-controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.review-btn{padding:10px 18px;border-radius:10px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.13);color:#fff;font:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:.14s;white-space:nowrap}
+.review-btn:hover:not(:disabled){background:rgba(255,255,255,.24)}
+.review-btn.primary{background:#fff;color:var(--primary);border-color:#fff}
+.review-btn.primary:hover:not(:disabled){background:#f0f0ff}
+.review-btn:disabled{opacity:.4;cursor:not-allowed}
+.review-subject-select{padding:9px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.13);color:#fff;font:inherit;font-size:12.5px;font-weight:650;cursor:pointer;outline:none;max-width:240px}
+.review-subject-select option{color:var(--text);background:var(--surface)}
+.review-subject-select:disabled{opacity:.55;cursor:not-allowed}
+
+/* Heatmap */
+.heatmap-wrap{display:flex;flex-direction:column;gap:6px;overflow-x:auto;padding:4px 0 8px}
+.hm-months{display:grid;gap:3px;font-size:10px;color:var(--muted);font-weight:600;padding-left:22px;height:14px}
+.hm-month{white-space:nowrap;overflow:visible;grid-row:1}
+.hm-body{display:flex;gap:6px}
+.hm-wds{display:grid;grid-template-rows:repeat(7,12px);gap:3px;font-size:9.5px;color:var(--muted);font-weight:600;width:16px;flex:0 0 16px}
+.hm-wd{display:flex;align-items:center;justify-content:flex-end}
+.heatmap-grid{display:grid;grid-template-rows:repeat(7,12px);grid-auto-flow:column;gap:3px}
+.hm-cell{width:12px;height:12px;border-radius:3px;background:var(--surface-3);cursor:pointer;transition:.12s;position:relative}
+.hm-cell:hover{transform:scale(1.3);z-index:2}
+.hm-lv-0{background:var(--surface-3)}
+.hm-lv-1{background:color-mix(in srgb,var(--ok) 25%,var(--surface-3))}
+.hm-lv-2{background:color-mix(in srgb,var(--ok) 45%,var(--surface-3))}
+.hm-lv-3{background:color-mix(in srgb,var(--ok) 65%,var(--surface-3))}
+.hm-lv-4{background:color-mix(in srgb,var(--ok) 82%,var(--surface-3))}
+.hm-lv-5{background:var(--ok)}
+.hm-today{outline:2px solid var(--primary);outline-offset:1px}
+.hm-sel{outline:2px solid var(--warn);outline-offset:1px}
+.hm-legend{display:flex;align-items:center;gap:4px;padding-left:22px;margin-top:6px}
+.hm-legend .hm-cell{cursor:default}
+.hm-legend .hm-cell:hover{transform:none}
+
 @media(max-width:900px){
   .app{flex-direction:column}
   .sidebar{width:auto;flex:none;height:auto;position:sticky;top:0;z-index:50;flex-direction:row;align-items:center;gap:8px;overflow-x:auto;padding:10px 12px;border-right:none;border-bottom:1px solid var(--border)}
@@ -466,6 +517,8 @@ details.acc summary:hover{background:var(--surface-2)}
   .rcg-row{grid-template-columns:minmax(80px,1.1fr) 88px 70px repeat(5,44px) 28px;gap:4px;padding:4px 3px}
   .rcg-row .input{padding:5px 4px;font-size:11.5px}
   .todo-layout{grid-template-columns:1fr}
+  .detox-grid{grid-template-columns:1fr}
+  .review-timer-display{font-size:42px}
 }
 @media(max-width:600px){
   .detox-page{padding:18px 14px;border-radius:10px}
@@ -474,6 +527,12 @@ details.acc summary:hover{background:var(--surface-2)}
   .d-bubbles-wrap{height:220px}
   .spotify-float{right:12px;bottom:12px}
   .spotify-panel{width:calc(100vw - 24px);max-width:330px}
+  .review-hero{padding:18px}
+  .review-timer-display{font-size:36px}
+  .review-right{align-items:stretch;width:100%}
+  .review-subject-select{max-width:none}
+  .review-controls{justify-content:stretch}
+  .review-controls .review-btn{flex:1 1 0}
 }
 </style>
 </head>
@@ -546,6 +605,7 @@ details.acc summary:hover{background:var(--surface-2)}
 <div class="toast" id="toast"></div>
 
 <script>
+
 /* =====================================================================
    1. UTILITIES
    ===================================================================== */
@@ -564,6 +624,17 @@ const fmtMD    = iso => { const d = parseISO(iso); return `${d.getMonth()+1}/${d
 const fmtLong  = iso => { const d = parseISO(iso); return `${d.getFullYear()}/${pad(d.getMonth()+1)}/${pad(d.getDate())} 週${'日一二三四五六'[d.getDay()]}`; };
 const WD       = ['日','一','二','三','四','五','六'];
 const weekStart = iso => { const d = parseISO(iso); return addDays(iso, -((d.getDay()+6)%7)); };
+
+/* 時間格式：秒 → MM:SS 或 H:MM:SS */
+function fmtDuration(sec){
+  sec = Math.max(0, Math.floor(sec || 0));
+  const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+  return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
+}
+function fmtHours(sec){
+  const h = (sec || 0) / 3600;
+  return (Math.round(h * 10) / 10) + 'h';
+}
 
 let toastTimer;
 function toast(msg){
@@ -662,7 +733,6 @@ const OPP_CHECKLIST = [
   {id:'scholarship', label:'獎學金資訊'}
 ];
 
-/* 考試計劃分類 */
 const ASSESS_TYPES = [
   {id:'exam',         icon:'📝', label:'Exam 考試',           color:'#ef4444'},
   {id:'project',      icon:'📂', label:'Project 專題',        color:'#3b82f6'},
@@ -760,7 +830,11 @@ const DEFAULT_STATE = {
     {id:'m2', grade:'G10', label:'Personal Project 與 IB 選課定案', note:'PP 開題、六科組合確定'},
     {id:'m3', grade:'G11', label:'CAS 啟動與 EE 開題', note:'CAS 三大類、EE 題目定稿'},
     {id:'m4', grade:'G12', label:'早申與正式遞交', note:'早申 / 主輪、面試'}
-  ]
+  ],
+  /* 複習計時 */
+  reviewSessions:[],
+  reviewTimer:{ running:false, startedAt:null, accumulated:0, subject:'', note:'' },
+  reviewRange:6
 };
 
 /* =====================================================================
@@ -856,6 +930,26 @@ function normalizeState(raw){
   if (typeof merged.planningTab !== 'string') merged.planningTab = 'opps';
   if (!merged.oppFilterCat) merged.oppFilterCat = 'All';
   if (!merged.oppFilterStatus) merged.oppFilterStatus = 'All';
+
+  /* 複習計時 */
+  if (!Array.isArray(merged.reviewSessions)) merged.reviewSessions = [];
+  merged.reviewSessions = merged.reviewSessions.map(s => {
+    if (!s || typeof s !== 'object') return null;
+    if (!s.id) s.id = uid();
+    if (!s.date) s.date = todayISO();
+    if (typeof s.durationSec !== 'number' || isNaN(s.durationSec)) s.durationSec = 0;
+    if (!s.startTime) s.startTime = null;
+    if (!s.endTime)   s.endTime = null;
+    if (!s.subject)   s.subject = '';
+    if (!s.note)      s.note = '';
+    return s;
+  }).filter(Boolean);
+  if (!merged.reviewTimer || typeof merged.reviewTimer !== 'object'){
+    merged.reviewTimer = { running:false, startedAt:null, accumulated:0, subject:'', note:'' };
+  }
+  if (typeof merged.reviewTimer.accumulated !== 'number') merged.reviewTimer.accumulated = 0;
+  if (typeof merged.reviewRange !== 'number') merged.reviewRange = 6;
+
   return merged;
 }
 
@@ -1481,6 +1575,7 @@ Cloud.load();
 const NAV = [
   {id:'master',   icon:'🏠', zh:'主控台',   en:'Dashboard'},
   {id:'todo',     icon:'📝', zh:'待辦事項', en:'To-Do List'},
+  {id:'review',   icon:'⏱️', zh:'複習計時', en:'Review Timer'},
   {id:'assign',   icon:'✍️', zh:'作業追蹤', en:'Assignments'},
   {id:'assess',   icon:'📚', zh:'考試計劃', en:'Assessments'},
   {id:'feedback', icon:'💬', zh:'考試反饋', en:'Feedback'},
@@ -1948,6 +2043,15 @@ VIEWS.master = function(){
   const pct = todayTasks.length ? Math.round(doneToday / todayTasks.length * 100) : 100;
   const circ = 2 * Math.PI * 16;
 
+  /* 複習統計（今日 / 本週） */
+  const todayReviewSec = state.reviewSessions
+    .filter(s => s.date === t)
+    .reduce((a, s) => a + s.durationSec, 0);
+  const weekStartIso = weekStart(t);
+  const weekReviewSec = state.reviewSessions
+    .filter(s => s.date >= weekStartIso && s.date <= addDays(weekStartIso, 6))
+    .reduce((a, s) => a + s.durationSec, 0);
+
   const inboxItems = collectInbox();
   const inboxBar = inboxItems.length ? `
     <div class="inbox-bar">
@@ -1988,6 +2092,7 @@ VIEWS.master = function(){
         <span>✅ ${doneToday}/${todayTasks.length || 0}</span>
         <span>📚 評估 ${upcomingAssess.length} 項</span>
         <span>🧭 機會 ${nearOpps.length} 個</span>
+        <span>⏱️ 複習 ${fmtDuration(todayReviewSec)}</span>
       </div>
     </div>
     <div class="ring-wrap">
@@ -2006,8 +2111,8 @@ VIEWS.master = function(){
       <div class="stat-lbl">今日待辦</div></div></div>
     <div class="stat"><div class="stat-icon" style="background:rgba(16,185,129,.13)">📚</div>
       <div><div class="stat-val">${upcomingAssess.length}</div><div class="stat-lbl">待完成評估</div></div></div>
-    <div class="stat"><div class="stat-icon" style="background:rgba(245,158,11,.14)">✍️</div>
-      <div><div class="stat-val">${nearAssign.length}</div><div class="stat-lbl">待辦作業</div></div></div>
+    <div class="stat" data-nav="review" style="cursor:pointer"><div class="stat-icon" style="background:rgba(245,158,11,.14)">⏱️</div>
+      <div><div class="stat-val">${fmtDuration(todayReviewSec)}</div><div class="stat-lbl">今日複習時長</div></div></div>
     <div class="stat"><div class="stat-icon" style="background:rgba(139,92,246,.13)">🧭</div>
       <div><div class="stat-val">${nearOpps.length}</div><div class="stat-lbl">近期機會</div></div></div>
   </div>`;
@@ -2075,7 +2180,12 @@ VIEWS.master = function(){
       <span class="tiny muted" style="font-weight:700">本週完成度</span>
       <b style="font-size:13px">${ws.done}/${ws.total} · ${ws.pct}%</b>
     </div>
-    <div class="bar"><div class="bar-fill ${ws.pct>=80?'ok':ws.pct>=50?'':'warn'}" style="width:${ws.pct}%"></div></div>`;
+    <div class="bar"><div class="bar-fill ${ws.pct>=80?'ok':ws.pct>=50?'':'warn'}" style="width:${ws.pct}%"></div></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;margin-bottom:8px">
+      <span class="tiny muted" style="font-weight:700">本週複習時長</span>
+      <b style="font-size:13px">${fmtDuration(weekReviewSec)}</b>
+    </div>
+    <button class="btn btn-sm" data-nav="review" style="width:100%">⏱️ 開始複習 →</button>`;
 
   return `
   ${inboxBar}
@@ -2171,7 +2281,6 @@ VIEWS.todo = function(){
   const scheduledTasks = selTasks.filter(x => x.startTime && x.endTime).sort((a, b) => timeToMins(a.startTime) - timeToMins(b.startTime));
   const START_HOUR = 6;
   const END_HOUR = 24;
-  const HOUR_HEIGHT = 60;
 
   const hoursHTML = [...Array(END_HOUR - START_HOUR)].map((_, i) => {
     const h = START_HOUR + i;
@@ -2187,8 +2296,8 @@ VIEWS.todo = function(){
     const height = Math.max(30, endM - startM);
     const isDone = x.done;
     return `
-      <div class="timeline-event ${isDone ? 'done' : ''}" 
-           style="top:${top}px; height:${height}px;" 
+      <div class="timeline-event ${isDone ? 'done' : ''}"
+           style="top:${top}px; height:${height}px;"
            data-act="todo-event-click" data-id="${x.id}"
            title="點擊取消排程">
         <div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.text)}</div>
@@ -2243,23 +2352,246 @@ VIEWS.todo = function(){
         <div class="timeline-now" id="timelineNow" style="display:none"></div>
       </div>
     </div>
+  </div>`;
+};
+
+/* ---------- 複習計時（新增頁面） ---------- */
+function reviewSessionTotalSec(dateISO){
+  return state.reviewSessions
+    .filter(s => s.date === dateISO)
+    .reduce((a, s) => a + s.durationSec, 0);
+}
+function reviewCurrentSec(){
+  const rt = state.reviewTimer || {};
+  const accum = rt.accumulated || 0;
+  if (!rt.running || !rt.startedAt) return Math.floor(accum);
+  return Math.floor(accum + (Date.now() - rt.startedAt) / 1000);
+}
+function reviewStreak(){
+  let streak = 0;
+  let cur = todayISO();
+  const has = (iso) => state.reviewSessions.some(s => s.date === iso && s.durationSec > 0);
+  if (!has(cur)) cur = addDays(cur, -1);
+  while (has(cur)){ streak++; cur = addDays(cur, -1); }
+  return streak;
+}
+function reviewLevel(sec){
+  if (!sec) return 0;
+  const h = sec / 3600;
+  if (h >= 4) return 5;
+  if (h >= 3) return 4;
+  if (h >= 2) return 3;
+  if (h >= 1) return 2;
+  if (h >= 0.5) return 1;
+  return 1;
+}
+function reviewHeatmapHTML(months){
+  const today = todayISO();
+  const monthCount = months || 6;
+  const endDt = parseISO(today);
+  const startDt = new Date(endDt.getFullYear(), endDt.getMonth() - (monthCount - 1), 1);
+  // 對齊到週一
+  const startWd = (startDt.getDay() + 6) % 7;
+  startDt.setDate(startDt.getDate() - startWd);
+  const totalDays = Math.round((endDt - startDt) / 86400000) + 1;
+  const weeks = Math.ceil(totalDays / 7);
+
+  // 月份標籤
+  const monthLabels = [];
+  let lastMonth = -1;
+  for (let w = 0; w < weeks; w++){
+    const d = new Date(startDt.getTime() + w * 7 * 86400000);
+    if (d.getMonth() !== lastMonth){
+      lastMonth = d.getMonth();
+      monthLabels.push({ week: w, label: `${d.getMonth() + 1}月` });
+    }
+  }
+
+  // 收集每天總秒數
+  const daySec = {};
+  state.reviewSessions.forEach(s => {
+    if (!s.date) return;
+    daySec[s.date] = (daySec[s.date] || 0) + s.durationSec;
+  });
+
+  // 逐週逐日
+  let cellsHTML = '';
+  for (let w = 0; w < weeks; w++){
+    for (let wd = 0; wd < 7; wd++){
+      const d = new Date(startDt.getTime() + (w * 7 + wd) * 86400000);
+      const iso = toISO(d);
+      const sec = daySec[iso] || 0;
+      const lv = reviewLevel(sec);
+      const isToday = iso === today;
+      const isSel = iso === reviewState.selDate;
+      const cls = ['hm-lv-0','hm-lv-1','hm-lv-2','hm-lv-3','hm-lv-4','hm-lv-5'][lv] || 'hm-lv-0';
+      const title = sec ? `${iso} · ${fmtDuration(sec)}` : `${iso} · 無記錄`;
+      cellsHTML += `<div class="hm-cell ${cls} ${isToday ? 'hm-today' : ''} ${isSel ? 'hm-sel' : ''}" style="grid-row:${wd + 1}; grid-column:${w + 1}" data-act="review-pick-day" data-date="${iso}" title="${title}"></div>`;
+    }
+  }
+
+  const wdLabels = ['一','二','三','四','五','六','日'];
+
+  return `
+  <div class="heatmap-wrap">
+    <div class="hm-months" style="grid-template-columns:repeat(${weeks}, 12px);">
+      ${monthLabels.map(m => `<div class="hm-month" style="grid-column:${m.week + 1}/${m.week + 1 + Math.max(1, 1)}; font-size:10px">${m.label}</div>`).join('')}
+    </div>
+    <div class="hm-body">
+      <div class="hm-wds">
+        ${wdLabels.map(l => `<div class="hm-wd">${l}</div>`).join('')}
+      </div>
+      <div class="heatmap-grid" style="grid-template-columns:repeat(${weeks}, 12px);">
+        ${cellsHTML}
+      </div>
+    </div>
+    <div class="hm-legend">
+      <span class="tiny muted" style="font-weight:600;margin-right:4px">少</span>
+      <div class="hm-cell hm-lv-0"></div>
+      <div class="hm-cell hm-lv-1"></div>
+      <div class="hm-cell hm-lv-2"></div>
+      <div class="hm-cell hm-lv-3"></div>
+      <div class="hm-cell hm-lv-4"></div>
+      <div class="hm-cell hm-lv-5"></div>
+      <span class="tiny muted" style="font-weight:600;margin-left:4px">多</span>
+      <span class="tiny muted" style="margin-left:auto">每格 = 1 天 · 顏色越深複習越久</span>
+    </div>
+  </div>`;
+}
+const reviewState = { selDate: todayISO(), refreshHandle: null, renderHandle: null };
+
+VIEWS.review = function(){
+  const t = todayISO();
+  const rt = state.reviewTimer || {};
+  const curSec = reviewCurrentSec();
+  const running = !!rt.running;
+
+  const todaySec = reviewSessionTotalSec(t);
+  // 加上「正在進行中」的即時秒數
+  const todayDisplaySec = running ? (todaySec + (rt.accumulated || 0) + Math.floor((Date.now() - rt.startedAt) / 1000) - (rt.accumulated || 0) - Math.floor((Date.now() - rt.startedAt) / 1000) + Math.floor(((rt.accumulated||0) + (Date.now()-rt.startedAt)/1000))) : todaySec;
+  const todayLiveSec = (running ? reviewSessionTotalSec(t) + curSec : todaySec);
+
+  const weekStartIso = weekStart(t);
+  const weekSec = state.reviewSessions
+    .filter(s => s.date >= weekStartIso && s.date <= addDays(weekStartIso, 6))
+    .reduce((a, s) => a + s.durationSec, 0);
+  const monthSec = state.reviewSessions
+    .filter(s => s.date && s.date.slice(0,7) === t.slice(0,7))
+    .reduce((a, s) => a + s.durationSec, 0);
+  const streak = reviewStreak();
+
+  const subjectOptions = ['', ...state.subjects].map(s => {
+    const sel = (s === (rt.subject || '')) ? 'selected' : '';
+    return `<option value="${esc(s)}" ${sel}>${s ? esc(s) : '— 選擇科目（選填） —'}</option>`;
+  }).join('');
+
+  const todaySessions = state.reviewSessions
+    .filter(s => s.date === t)
+    .sort((a, b) => (b.startTime || '').localeCompare(a.startTime || ''));
+
+  const sel = reviewState.selDate || t;
+  const selSessions = state.reviewSessions
+    .filter(s => s.date === sel)
+    .sort((a, b) => (a.startTime || '').localeCompare(b.startTime || ''));
+  const selTotalSec = selSessions.reduce((a, s) => a + s.durationSec, 0);
+  const showDetailForSel = sel !== t;
+
+  const detailHTML = showDetailForSel ? `
+    <div class="card" style="margin-bottom:12px">
+      <div class="card-head">
+        <div class="card-title">📅 ${fmtLong(sel)} · 複習紀錄</div>
+        <span class="pill info">${fmtDuration(selTotalSec)} · ${selSessions.length} 段</span>
+      </div>
+      ${selSessions.length ? `
+        <div class="list">
+          ${selSessions.map(s => `
+            <div class="item">
+              <span class="inbox-icon">${s.subject ? '📖' : '⏱️'}</span>
+              <div class="item-main">
+                <div class="item-title">${esc(s.subject || '未分類')}</div>
+                <div class="item-meta">
+                  <span>${fmtDuration(s.durationSec)}</span>
+                  ${s.startTime ? `<span>${s.startTime}${s.endTime ? ' – ' + s.endTime : ''}</span>` : ''}
+                  ${s.note ? `<span style="opacity:.75">${esc(s.note)}</span>` : ''}
+                </div>
+              </div>
+            </div>
+          `).join('')}
+        </div>` : `<div class="empty"><b>這天沒有複習紀錄</b>點熱力圖其他格子看看</div>`}
+    </div>` : '';
+
+  return `
+  <div class="review-hero">
+    <div class="review-hero-left">
+      <div class="review-timer-display" id="reviewTimerDisplay">${fmtDuration(curSec)}</div>
+      <div class="review-timer-sub">
+        ${running ? '⏱️ 複習中…（背景執行中）' : (curSec > 0 ? '⏸ 已暫停' : '準備好就按下開始')}
+      </div>
+    </div>
+    <div class="review-right">
+      <select class="review-subject-select" data-act="review-subject" ${running ? 'disabled' : ''}>
+        ${subjectOptions}
+      </select>
+      <input class="input" data-act="review-note" value="${esc(rt.note || '')}" placeholder="備註：讀了什麼？（選填）"
+             style="background:rgba(255,255,255,.13);border-color:rgba(255,255,255,.28);color:#fff;padding:9px 14px;font-size:12.5px;max-width:280px" ${running ? 'disabled' : ''}>
+      <div class="review-controls">
+        ${!running ? `
+          <button class="review-btn primary" data-act="review-start">${curSec > 0 ? '▶ 繼續' : '▶ 開始複習'}</button>
+        ` : `
+          <button class="review-btn" data-act="review-pause">⏸ 暫停</button>
+        `}
+        ${curSec > 0 ? `<button class="review-btn" data-act="review-finish">✓ 完成並記錄</button>` : ''}
+        ${curSec > 0 ? `<button class="review-btn" data-act="review-cancel">✕ 放棄</button>` : ''}
+      </div>
+    </div>
   </div>
 
-  <style>
-    .todo-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
-    @media (max-width: 900px) { .todo-layout { grid-template-columns: 1fr; } }
-    .timeline-container { padding: 0; overflow: hidden; display: flex; flex-direction: column; height: 70vh; }
-    .timeline-grid { position: relative; overflow-y: auto; flex: 1; }
-    .timeline-hour { height: 60px; border-bottom: 1px dashed var(--border); position: relative; }
-    .timeline-hour:last-child { border-bottom: none; }
-    .timeline-hour-label { position: absolute; top: -8px; left: 8px; font-size: 10px; color: var(--muted); background: var(--surface); padding: 0 4px; font-weight: 600; z-index: 1; }
-    .timeline-event { position: absolute; left: 50px; right: 10px; border-radius: 6px; padding: 4px 8px; font-size: 11.5px; background: color-mix(in srgb, var(--primary) 15%, transparent); border-left: 3px solid var(--primary); cursor: pointer; overflow: hidden; transition: .2s; z-index: 2; box-shadow: 0 1px 3px rgba(0,0,0,.05); }
-    .timeline-event:hover { background: color-mix(in srgb, var(--primary) 25%, transparent); }
-    .timeline-event.done { background: var(--surface-3); border-left-color: var(--muted); opacity: .6; }
-    .timeline-event.done div { text-decoration: line-through; color: var(--muted); }
-    .timeline-now { position: absolute; left: 0; right: 0; height: 2px; background: var(--danger); z-index: 3; pointer-events: none; }
-    .timeline-now::before { content: ''; position: absolute; left: 40px; top: -4px; width: 10px; height: 10px; border-radius: 99px; background: var(--danger); }
-  </style>`;
+  <div class="grid g-4" style="margin-bottom:14px">
+    <div class="stat"><div class="stat-icon" style="background:rgba(91,94,240,.13)">⏱️</div>
+      <div><div class="stat-val">${fmtDuration(todayLiveSec)}</div><div class="stat-lbl">今日複習</div></div></div>
+    <div class="stat"><div class="stat-icon" style="background:rgba(16,185,129,.13)">📅</div>
+      <div><div class="stat-val">${fmtDuration(weekSec)}</div><div class="stat-lbl">本週累計</div></div></div>
+    <div class="stat"><div class="stat-icon" style="background:rgba(139,92,246,.13)">🗓️</div>
+      <div><div class="stat-val">${fmtDuration(monthSec)}</div><div class="stat-lbl">本月累計</div></div></div>
+    <div class="stat"><div class="stat-icon" style="background:rgba(245,158,11,.14)">🔥</div>
+      <div><div class="stat-val">${streak} <span class="muted" style="font-size:13px">天</span></div><div class="stat-lbl">連續複習</div></div></div>
+  </div>
+
+  <div class="card" style="margin-bottom:12px">
+    <div class="card-head">
+      <div class="card-title">📊 學習時間熱力圖</div>
+      <div class="chip-row">
+        ${[3,6,12].map(n => `<button class="chip ${(state.reviewRange||6)===n?'active':''}" data-act="review-range" data-months="${n}">${n} 個月</button>`).join('')}
+      </div>
+    </div>
+    ${reviewHeatmapHTML(state.reviewRange || 6)}
+  </div>
+
+  ${detailHTML}
+
+  <div class="card">
+    <div class="card-head">
+      <div class="card-title">📖 今日複習紀錄</div>
+      <span class="tiny muted">${todaySessions.length} 段 · ${fmtDuration(todaySec)}</span>
+    </div>
+    ${todaySessions.length ? `
+      <div class="list">
+        ${todaySessions.map(s => `
+          <div class="item">
+            <span class="inbox-icon">${s.subject ? '📖' : '⏱️'}</span>
+            <div class="item-main">
+              <div class="item-title">${esc(s.subject || '未分類')}</div>
+              <div class="item-meta">
+                <span class="pill ok">${fmtDuration(s.durationSec)}</span>
+                ${s.startTime ? `<span>${s.startTime}${s.endTime ? ' – ' + s.endTime : ''}</span>` : ''}
+                ${s.note ? `<span style="opacity:.75">${esc(s.note)}</span>` : ''}
+              </div>
+            </div>
+            <button class="icon-btn" data-act="review-del-session" data-id="${s.id}" title="刪除這筆">✕</button>
+          </div>
+        `).join('')}
+      </div>` : `<div class="empty"><b>今天還沒開始複習</b>按上方「開始複習」計時</div>`}
+  </div>`;
 };
 
 VIEWS.assign = function(){
@@ -2718,7 +3050,7 @@ function renderOppCard(o, t){
   const d = o.deadline ? diffDays(t, o.deadline) : null;
   const isExp = state.oppExpandedId === o.id;
   const isDone = o.status === 'done';
-  const isFinished = ['submitted','accepted','done'].includes(o.status);
+  const isFinishedOpp = ['submitted','accepted','done'].includes(o.status);
   const dLabel = d === null ? '無截止日' : d < 0 ? `逾期 ${-d} 天` : d === 0 ? '今天截止' : `剩 ${d} 天`;
   const dColor = d === null ? 'var(--muted)' : d < 0 ? 'var(--danger)' : d <= 7 ? 'var(--urgent)' : d <= 14 ? 'var(--warn)' : 'var(--primary)';
 
@@ -2747,14 +3079,14 @@ function renderOppCard(o, t){
           <div class="opp-name">${esc(o.name)}</div>
           ${o.org ? `<div class="opp-org">${esc(o.org)}</div>` : ''}
         </div>
-        <span class="pill ${isFinished ? 'ok' : 'info'}">${st.icon} ${st.label}</span>
+        <span class="pill ${isFinishedOpp ? 'ok' : 'info'}">${st.icon} ${st.label}</span>
       </div>
       <div class="opp-meta">
         <span class="pill muted">${cat.label}</span>
         ${o.grade ? `<span class="pill muted">${esc(o.grade)}</span>` : ''}
         ${o.deadline ? `<span class="pill ${d<0?'danger':d<=7?'urgent':d<=14?'warn':'info'}">📅 ${fmtMD(o.deadline)} · ${dLabel}</span>` : '<span class="pill muted">📅 無截止日</span>'}
       </div>
-      ${o.deadline && !isFinished ? `
+      ${o.deadline && !isFinishedOpp ? `
         <div class="opp-countdown-wrap">
           <div class="opp-countdown" style="color:${dColor}">${d !== null && d >= 0 ? d : '—'}</div>
           <div class="tiny muted" style="font-weight:700">${d !== null && d >= 0 ? 'DAYS LEFT' : 'PAST'}</div>
@@ -3253,7 +3585,18 @@ VIEWS.guide = function(){
       ['🌙 睡前', '快速回顧今天學到的一個重點', '鞏固當天所學']
     ]))}
 
-  ${sec('二、每週例行流程', '約 15–20 分鐘', tbl(
+  ${sec('二、複習計時怎麼用', '記錄每次複習的實際時長', tbl(
+    ['步驟', '動作', '目的'],
+    [
+      ['1️⃣ 開始', '進入「複習計時」頁，選科目（選填）', '方便日後統計',
+      ],
+      ['2️⃣ 計時', '按「▶ 開始複習」，可隨時暫停 / 繼續', '真實反映投入時間'],
+      ['3️⃣ 完成', '按「✓ 完成並記錄」存成當天紀錄', '累積熱力圖'],
+      ['4️⃣ 回顧', '在熱力圖上點任何一天可看該日細節', '掌握節奏、避免間斷'],
+      ['5️⃣ 連續天數', '統計卡顯示連續複習天數', '養成習慣']
+    ]))}
+
+  ${sec('三、每週例行流程', '約 15–20 分鐘', tbl(
     ['步驟', '動作', '目的'],
     [
       ['1️⃣ 檢查作業與評估', '檢視下週所有到期項目', '避免臨時抱佛腳'],
@@ -3262,7 +3605,7 @@ VIEWS.guide = function(){
       ['4️⃣ 設定下週目標', '寫下 2–3 個具體目標', '有方向地前進']
     ]))}
 
-  ${sec('三、評估分類怎麼用', 'Exam / Project / Portfolio / Presentation / Essay / Lab', tbl(
+  ${sec('四、評估分類怎麼用', 'Exam / Project / Portfolio / Presentation / Essay / Lab', tbl(
     ['類型', '適用情境'],
     [
       ['📝 Exam 考試', '紙筆測驗、單元考、期末考'],
@@ -3273,7 +3616,7 @@ VIEWS.guide = function(){
       ['🧪 Lab / Practical 實驗', '科學實驗、技能操作、實務評量']
     ]))}
 
-  ${sec('四、課外機會怎麼用', 'Brag Sheet 養成', tbl(
+  ${sec('五、課外機會怎麼用', 'Brag Sheet 養成', tbl(
     ['時機', '動作', '目的'],
     [
       ['發現新機會', '加入「課外機會」、填截止日', '系統自動倒數提醒'],
@@ -3282,12 +3625,12 @@ VIEWS.guide = function(){
       ['14 天內截止', '主控台會自動提醒', '不再錯過 deadline']
     ]))}
 
-  ${sec('五、成績單與 Biotech Lab', 'MYP 換算', tbl(
+  ${sec('六、成績單與 Biotech Lab', 'MYP 換算', tbl(
     ['項目', '說明'],
     [
       ['一般科目', '4 個 Criterion，每項 0–8，總分 32'],
       ['Biotech Main', '5 個 Criterion（I–V），每項 0–10，總分 50'],
-      ['Biotech Lab', '4 個 Criterion（Self Management／Collaboration／Time Management／Lab Safety），每項 0–5，總分 20'],
+      ['Biotech Lab', '4 個 Criterion（Self Management／Collaboration／Time Management／Lab Safety），每項原始 0–5，總分 20'],
       ['Lab → 8 分制', '每項 × 1.6，變成每項 0–8，總分 32（IB MYP 8 分制）'],
       ['Lab → 50 分制', '32 分制 → 依 50/32 換算為 50 分制'],
       ['Biotech 合併', '(Main 50分制 + Lab 50分制) / 2 → 對應 1–7 等級']
@@ -3346,8 +3689,8 @@ VIEWS.settings = function(){
       <div><div class="stat-val">${state.feedback.length}</div><div class="stat-lbl">反饋</div></div></div>
     <div class="stat"><div class="stat-icon" style="background:rgba(139,92,246,.13)">🧭</div>
       <div><div class="stat-val">${(state.opportunities||[]).length}</div><div class="stat-lbl">機會</div></div></div>
-    <div class="stat"><div class="stat-icon" style="background:rgba(245,158,11,.14)">💡</div>
-      <div><div class="stat-val">${(state.ideas||[]).length}</div><div class="stat-lbl">靈感</div></div></div>
+    <div class="stat"><div class="stat-icon" style="background:rgba(245,158,11,.14)">⏱️</div>
+      <div><div class="stat-val">${state.reviewSessions.length}</div><div class="stat-lbl">複習紀錄</div></div></div>
   </div>`;
 
   return `
@@ -3417,7 +3760,7 @@ VIEWS.settings = function(){
 
   <div class="card">
     <div class="card-head"><div class="card-title">ℹ️ 關於</div></div>
-    <div class="kv"><span>版本 Version</span><b>3.9（考試分類）</b></div>
+    <div class="kv"><span>版本 Version</span><b>3.10（複習計時 + 熱力圖）</b></div>
     <div class="kv"><span>適用 For</span><b>IB MYP Grade 9</b></div>
     <div class="kv"><span>儲存 Storage</span><b>Local + Cloud</b></div>
   </div>`;
@@ -3426,6 +3769,20 @@ VIEWS.settings = function(){
 /* =====================================================================
    7. RENDER
    ===================================================================== */
+let reviewTicker = null;
+function stopReviewTicker(){
+  if (reviewTicker){ clearInterval(reviewTicker); reviewTicker = null; }
+}
+function startReviewTicker(){
+  stopReviewTicker();
+  reviewTicker = setInterval(() => {
+    const rt = state.reviewTimer || {};
+    if (!rt.running) { stopReviewTicker(); return; }
+    const disp = document.getElementById('reviewTimerDisplay');
+    if (disp) disp.textContent = fmtDuration(reviewCurrentSec());
+  }, 1000);
+}
+
 function render(){
   $('#nav').innerHTML = NAV.map(n => `
     <button class="nav-item ${state.view === n.id ? 'active' : ''}" data-nav="${n.id}">
@@ -3440,6 +3797,9 @@ function render(){
   const t = new Date();
   $('#todayDate').textContent = `${t.getFullYear()}/${pad(t.getMonth()+1)}/${pad(t.getDate())} 週${WD[t.getDay()]}`;
 
+  /* 清掉舊的 per-view style，避免累積 */
+  $$('#viewHost style[data-view-style]').forEach(s => s.remove());
+
   $('#viewHost').innerHTML = VIEWS[state.view] ? VIEWS[state.view]() : '';
   Cloud.renderChip();
 
@@ -3451,6 +3811,12 @@ function render(){
     });
   } else {
     if (Bubbles.running) Bubbles.destroy();
+  }
+
+  if (state.view === 'review'){
+    startReviewTicker();
+  } else {
+    stopReviewTicker();
   }
 
   if (state.view === 'todo') {
@@ -3617,6 +3983,73 @@ document.addEventListener('click', e => {
       state.selDate = weekStart(state.weekAnchor);
       state.editingTodoId = null;
       save(); render();
+      break;
+    }
+
+    /* ---------- 複習計時 ---------- */
+    case 'review-start': {
+      const rt = state.reviewTimer;
+      const resuming = (rt.accumulated || 0) > 0;
+      rt.running = true;
+      rt.startedAt = Date.now();
+      save(); render();
+      toast(resuming ? '▶ 繼續複習' : '▶ 開始複習');
+      break;
+    }
+    case 'review-pause': {
+      const rt = state.reviewTimer;
+      if (!rt.running) break;
+      rt.accumulated = (rt.accumulated || 0) + (Date.now() - rt.startedAt) / 1000;
+      rt.running = false;
+      rt.startedAt = null;
+      save(); render();
+      toast('⏸ 已暫停');
+      break;
+    }
+    case 'review-finish': {
+      const rt = state.reviewTimer;
+      const total = reviewCurrentSec();
+      if (total < 1){ toast('⚠️ 時間太短，未記錄'); break; }
+      const now = new Date();
+      const startDt = new Date(Date.now() - total * 1000);
+      const dateOfStart = toISO(startDt);
+      const startTime = `${pad(startDt.getHours())}:${pad(startDt.getMinutes())}`;
+      const endTime = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+      state.reviewSessions.push({
+        id: uid(),
+        date: dateOfStart,
+        durationSec: Math.floor(total),
+        startTime, endTime,
+        subject: rt.subject || '',
+        note: rt.note || ''
+      });
+      state.reviewTimer = { running:false, startedAt:null, accumulated:0, subject:'', note:'' };
+      save(); render();
+      toast(`✅ 已記錄 ${fmtDuration(total)}`);
+      break;
+    }
+    case 'review-cancel': {
+      if (!confirm('放棄這次複習？不會被記錄。')) break;
+      state.reviewTimer = { running:false, startedAt:null, accumulated:0, subject:'', note:'' };
+      save(); render();
+      toast('🗑 已放棄');
+      break;
+    }
+    case 'review-del-session': {
+      if (!confirm('刪除這筆複習紀錄？')) break;
+      state.reviewSessions = state.reviewSessions.filter(s => s.id !== el.dataset.id);
+      save(); render();
+      toast('🗑 已刪除');
+      break;
+    }
+    case 'review-range': {
+      state.reviewRange = parseInt(el.dataset.months, 10) || 6;
+      save(); render();
+      break;
+    }
+    case 'review-pick-day': {
+      reviewState.selDate = el.dataset.date;
+      render();
       break;
     }
 
@@ -3820,6 +4253,7 @@ document.addEventListener('click', e => {
     case 'sched-day': { state.schedDay = parseInt(el.dataset.day, 10); save(); render(); break; }
     case 'sched-edit-toggle': { state.editingSchedule = true; save(); render(); break; }
     case 'sched-done': { state.editingSchedule = false; save(); render(); toast('✅ 課表已儲存'); break; }
+
     case 'subj-add': {
       const inp = $('#subjNewInput'); const name = inp ? inp.value.trim() : '';
       if (!name){ inp && inp.focus(); return; }
@@ -3989,6 +4423,14 @@ document.addEventListener('click', e => {
 });
 
 document.addEventListener('input', e => {
+  /* 複習備註：即時同步，不 render 避免失焦 */
+  if (e.target.dataset && e.target.dataset.act === 'review-note'){
+    if (!state.reviewTimer) state.reviewTimer = { running:false, startedAt:null, accumulated:0, subject:'', note:'' };
+    state.reviewTimer.note = e.target.value;
+    save(false);
+    return;
+  }
+
   if (e.target.dataset && e.target.dataset.act === 'detox-volume'){
     const track = e.target.dataset.track;
     const v = parseInt(e.target.value, 10) / 100;
@@ -4080,7 +4522,15 @@ document.addEventListener('change', e => {
   const el = e.target.closest('[data-act]');
   if (!el) return;
   const act = el.dataset.act;
-  if (act === 'assess-progress'){ render(); return; }
+
+  if (act === 'assess-progress'){ save(); return; }
+
+  if (act === 'review-subject'){
+    if (!state.reviewTimer) state.reviewTimer = { running:false, startedAt:null, accumulated:0, subject:'', note:'' };
+    state.reviewTimer.subject = el.value;
+    save();
+    return;
+  }
 
   if (act === 'rcg-subject'){
     const g = (state.reportGrades || []).find(x => x.id === el.dataset.id);
@@ -4192,13 +4642,14 @@ document.addEventListener('touchstart', e => {
 }, {passive:true});
 
 /* =====================================================================
-   8b. CmdK
+   8b. CmdK  （修復 Bug 1 & 2）
    ===================================================================== */
 const CmdK = {
   overlay: null, input: null, list: null, filtered: [], activeIdx: 0,
   commands: [
     {id:'nav-master',    icon:'🏠', label:'主控台 Dashboard',      hint:'', run: () => state.view = 'master'},
     {id:'nav-todo',      icon:'📝', label:'待辦事項 To-Do',        hint:'', run: () => state.view = 'todo'},
+    {id:'nav-review',    icon:'⏱️', label:'複習計時 Review Timer', hint:'', run: () => state.view = 'review'},
     {id:'nav-assign',    icon:'✍️', label:'作業追蹤 Assignments',  hint:'', run: () => state.view = 'assign'},
     {id:'nav-assess',    icon:'📚', label:'考試計劃 Assessments',  hint:'', run: () => state.view = 'assess'},
     {id:'nav-feedback',  icon:'💬', label:'考試反饋 Feedback',     hint:'', run: () => state.view = 'feedback'},
@@ -4212,7 +4663,14 @@ const CmdK = {
     {id:'act-sync',      icon:'🔄', label:'立即同步 Sync now',      hint:'sync',  run: () => Cloud.sync()},
     {id:'act-push',      icon:'⬆️', label:'上傳本地 Push',          hint:'',      run: () => Cloud.forcePush()},
     {id:'act-pull',      icon:'⬇️', label:'下載雲端 Pull',          hint:'',      run: () => Cloud.forcePull()},
-    {id:'act-export',    icon:'💾', label:'匯出 JSON Export',       hint:'',      run: () => { const b = document.querySelector('[data-act="data-export"]'); b && b.click(); }},
+    /* 修復 Bug 2：匯出前先切到 settings 頁，等 DOM 渲染後再點按鈕 */
+    {id:'act-export',    icon:'💾', label:'匯出 JSON Export',       hint:'',      run: () => {
+      state.view = 'settings'; save(); render();
+      setTimeout(() => {
+        const b = document.querySelector('[data-act="data-export"]');
+        b && b.click();
+      }, 0);
+    }},
     {id:'act-reset',     icon:'🗑', label:'重設所有資料 Reset',      hint:'',      run: () => { const b = document.getElementById('resetBtn'); b && b.click(); }}
   ],
   init(){
@@ -4241,10 +4699,12 @@ const CmdK = {
   getFiltered(){
     const q = (this.input.value || '').trim().toLowerCase();
     let items = [...this.commands];
+
+    /* 修復 Bug 1：動態命令檢測到就直接 return，不走後面的 filter */
     if (q.startsWith('todo ') || q.startsWith('add ')){
       const text = q.replace(/^(todo|add)\s+/i, '').trim();
       if (text){
-        items.unshift({
+        return [{
           id:'add-todo', icon:'➕',
           label:`新增待辦：「${text}」`,
           hint:'Enter',
@@ -4253,13 +4713,13 @@ const CmdK = {
             state.view = 'todo';
             toast('✅ 已新增待辦');
           }
-        });
+        }];
       }
     }
     if (q.startsWith('opp ') || q.startsWith('opportunity ')){
       const text = q.replace(/^(opp|opportunity)\s+/i, '').trim();
       if (text){
-        items.unshift({
+        return [{
           id:'add-opp', icon:'🧭',
           label:`新增機會：「${text}」`,
           hint:'Enter',
@@ -4274,13 +4734,13 @@ const CmdK = {
             state.planningTab = 'opps';
             toast('✅ 已新增機會');
           }
-        });
+        }];
       }
     }
     if (q.startsWith('idea ') || q.startsWith('ee ')){
       const text = q.replace(/^(idea|ee)\s+/i, '').trim();
       if (text){
-        items.unshift({
+        return [{
           id:'add-idea', icon:'💡',
           label:`新增探究靈感：「${text}」`,
           hint:'Enter',
@@ -4290,9 +4750,10 @@ const CmdK = {
             state.planningTab = 'roadmap';
             toast('✅ 已新增靈感');
           }
-        });
+        }];
       }
     }
+
     if (!q) return items;
     return items.filter(it => it.label.toLowerCase().includes(q) || (it.hint || '').toLowerCase().includes(q));
   },
