@@ -1335,7 +1335,7 @@ function rcStatsHTML(report = 'R1'){
       <div class="stat"><div class="stat-icon" style="background:rgba(91,94,240,.13)">📊</div>
         <div><div class="stat-val">${graded.length}/9</div><div class="stat-lbl">已評科目 (R1)</div></div></div>
       <div class="stat"><div class="stat-icon" style="background:rgba(16,185,129,.13)">🏆</div>
-        <div><div class="stat-val">${predAvg !== null ? predAvg.toFixed(2) : '—'}</div><div class="stat-lbl">R1 Predicted 平均</div></div></div>
+        <div><div class="stat-val">${predAvg !== null ? predAvg.toFixed(2) : '—'}</div><div class="stat-lbl">平均</div></div></div>
       <div class="stat"><div class="stat-icon" style="background:rgba(245,158,11,.14)">🎯</div>
         <div><div class="stat-val">${actualAvg !== null ? actualAvg.toFixed(2) : '—'}</div><div class="stat-lbl">R1 Actual 平均（${actualValues.length} 科）</div></div></div>
       <div class="stat"><div class="stat-icon" style="background:rgba(139,92,246,.13)">Σ</div>
@@ -1356,7 +1356,7 @@ function rcStatsHTML(report = 'R1'){
     <div class="stat"><div class="stat-icon" style="background:rgba(91,94,240,.13)">📊</div>
       <div><div class="stat-val">${graded.length}/9</div><div class="stat-lbl">已評科目 (R2)</div></div></div>
     <div class="stat"><div class="stat-icon" style="background:rgba(16,185,129,.13)">🏆</div>
-      <div><div class="stat-val">${predAvg !== null ? predAvg.toFixed(2) : '—'}</div><div class="stat-lbl">R2 Predicted 平均</div></div></div>
+      <div><div class="stat-val">${predAvg !== null ? predAvg.toFixed(2) : '—'}</div><div class="stat-lbl">平均</div></div></div>
     <div class="stat"><div class="stat-icon" style="background:rgba(225,29,72,.13)">🎓</div>
       <div><div class="stat-val">${finalAvg !== null ? finalAvg.toFixed(2) : '—'}</div><div class="stat-lbl">R2 Final 平均</div></div></div>
     <div class="stat"><div class="stat-icon" style="background:rgba(139,92,246,.13)">Σ</div>
@@ -1391,7 +1391,7 @@ function rcStandardRow(sd, report, r1Data){
                data-act="rcg-actual-oa" data-subject="${esc(sd.def.key)}"
                placeholder="—" style="width:56px;padding:4px 4px;text-align:center;font-weight:750">
       </td>`;
-    return `<tr>${subjHead}${cells}${avgCell}${predCell}${actualCell}
+        return `<tr>${subjHead}${cells}${avgCell}${actualCell}
       <td style="text-align:right" class="tiny muted">${sd.count ? sd.count + ' 筆' : '—'}</td></tr>`;
   }
 
@@ -1405,7 +1405,7 @@ function rcStandardRow(sd, report, r1Data){
     </td>`;
   const r2PredCell = `<td style="text-align:center"><span class="rc-grade ${gc}" style="display:inline-block;min-width:34px;padding:3px 0">${r2Pred ?? '—'}</span></td>`;
   const finalCell = `<td style="text-align:center"><span class="rc-grade ${finalGc}" style="display:inline-block;min-width:40px;padding:3px 0;font-weight:850">${finalOA ?? '—'}</span></td>`;
-  return `<tr>${subjHead}${cells}${avgCell}${r1Cell}${r2PredCell}${finalCell}
+    return `<tr>${subjHead}${cells}${avgCell}${r1Cell}${finalCell}
     <td style="text-align:right" class="tiny muted">${sd.count ? sd.count + ' 筆' : '—'}</td></tr>`;
 }
 
@@ -1455,7 +1455,7 @@ function rcBiotechRow(sd, report, r1Data){
                data-act="rcg-actual-oa" data-subject="Biotech"
                placeholder="—" style="width:56px;padding:4px 4px;text-align:center;font-weight:750">
       </td>`;
-    return `<tr>${subjHead}${cells}${avgCell}${predCell}${actualCell}
+        return `<tr>${subjHead}${cells}${avgCell}${actualCell}
       <td style="text-align:right" class="tiny muted">${sd.count ? sd.count + ' 筆' : '—'}</td></tr>`;
   }
 
@@ -1469,7 +1469,7 @@ function rcBiotechRow(sd, report, r1Data){
     </td>`;
   const r2PredCell = `<td style="text-align:center"><span class="rc-grade ${gc}" style="display:inline-block;min-width:34px;padding:3px 0">${r2Pred ?? '—'}</span></td>`;
   const finalCell = `<td style="text-align:center"><span class="rc-grade ${finalGc}" style="display:inline-block;min-width:40px;padding:3px 0;font-weight:850">${finalOA ?? '—'}</span></td>`;
-  return `<tr>${subjHead}${cells}${avgCell}${r1Cell}${r2PredCell}${finalCell}
+    return `<tr>${subjHead}${cells}${avgCell}${r1Cell}${finalCell}
     <td style="text-align:right" class="tiny muted">${sd.count ? sd.count + ' 筆' : '—'}</td></tr>`;
 }
 
@@ -1485,7 +1485,7 @@ function rcSummaryHTML(report = 'R1'){
       <thead><tr>
         <th>科目</th><th style="text-align:center">A/I</th><th style="text-align:center">B/II</th>
         <th style="text-align:center">C/III</th><th style="text-align:center">D/IV</th><th style="text-align:center">E/V</th>
-        <th style="text-align:center">平均</th><th style="text-align:center">R1 Predicted</th>
+                <th style="text-align:center">平均</th>
         <th style="text-align:center">R1 Actual OA</th><th style="text-align:right">紀錄</th>
       </tr></thead>
       <tbody>${rows}</tbody>
@@ -1495,8 +1495,8 @@ function rcSummaryHTML(report = 'R1'){
     <thead><tr>
       <th>科目</th><th style="text-align:center">A/I</th><th style="text-align:center">B/II</th>
       <th style="text-align:center">C/III</th><th style="text-align:center">D/IV</th><th style="text-align:center">E/V</th>
-      <th style="text-align:center">平均</th><th style="text-align:center">R1 Actual OA</th>
-      <th style="text-align:center">R2 Predicted</th><th style="text-align:center">R2 Final OA</th><th style="text-align:right">紀錄</th>
+            <th style="text-align:center">平均</th><th style="text-align:center">R1 OA</th>
+      <th style="text-align:center">R2 Final OA</th><th style="text-align:right">紀錄</th>
     </tr></thead>
     <tbody>${rows}</tbody>
   </table></div>`;
@@ -3145,8 +3145,8 @@ VIEWS.report = function(){
 
   const r2Note = report === 'R2' ? `
     <div class="tiny muted" style="margin-top:8px;line-height:1.65;padding:8px 12px;background:var(--surface-2);border-radius:8px">
-      <b style="color:var(--text)">R2 Final OA 計算：</b>
-      (R1 Actual OA + R2 Predicted OA) / 2 — R1 Actual OA 需在 Report 1 頁面手動填寫。
+            <b style="color:var(--text)">R2 Final OA 計算：</b>
+      (R1 Actual OA + R2 平均) / 2 — R1 Actual OA 需在 Report 1 頁面手動填寫。
       若 R1 Actual OA 未填，R2 Final OA 顯示「—」。
     </div>` : '';
 
