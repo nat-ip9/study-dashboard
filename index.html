@@ -267,16 +267,6 @@ details.acc summary:hover{background:var(--surface-2)}
 .rcg-num{text-align:center;font-variant-numeric:tabular-nums}
 .rcg-num:disabled{opacity:.25;cursor:not-allowed;background:var(--surface-2)}
 
-.wb-record{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;transition:.14s;position:relative}
-.wb-record:hover{border-color:color-mix(in srgb,var(--primary) 30%,var(--border))}
-.wb-record.mastered{opacity:.62}
-.wb-record.mastered .wb-question{text-decoration:line-through}
-.wb-question{font-size:13px;font-weight:650;line-height:1.45;margin:6px 0 8px;word-break:break-word}
-.wb-row{font-size:12px;line-height:1.55;margin-top:6px;color:var(--muted);white-space:pre-wrap;word-break:break-word}
-.wb-row b{color:var(--text);font-weight:700}
-.wb-wrong b{color:var(--danger)}
-.wb-correct b{color:var(--ok)}
-
 .inbox-bar{border-radius:var(--r);padding:14px 16px;margin-bottom:12px;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--primary)}
 .inbox-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
 .inbox-head b{font-size:13px;font-weight:750}
@@ -1209,7 +1199,7 @@ function getAssessRelated(subject, criteria){
 }
 
 /* =====================================================================
-   4b. REPORT CARD  (v3.11)
+   4b. REPORT CARD  (v3.12)
    ===================================================================== */
 function ibGradeFromTotal(total, cuts){
   for (let i = 0; i < cuts.length; i++) if (total >= cuts[i]) return 7 - i;
@@ -1291,14 +1281,29 @@ function rcCalcReport(report){
 function getSubjectPredicted(sd){
   return sd.isBiotech ? sd.combined.grade : sd.grade;
 }
+/* 匯總表「平均」欄的值：普通科 = avgScore，Biotech 用合併分制 */
+function getSubjectAvgScore(sd){
+  if (sd.isBiotech){
+    const { main, lab, combined } = sd;
+    const hasMain = main.filledCount > 0;
+    const hasLab  = lab.filledCount > 0;
+    if (hasMain && hasLab) return combined.total / 5;
+    if (hasMain) return main.total / main.filledCount;
+    if (hasLab) return lab.total50 / lab.filledCount;
+    return null;
+  }
+  return sd.avgScore;
+}
 function getR1Actual(key){
   const v = state.actualOA?.[key];
   return (v === null || v === undefined) ? null : v;
 }
+/* v3.12：R1 OA 只從 actualOA 取，不再 fallback 到 predicted */
 function getR1OA(key, r1Data){
   const actual = getR1Actual(key);
   return { value: actual, source: actual !== null ? 'actual' : 'empty' };
 }
+/* v3.12：兩邊都必須有值才返回平均，否則 null */
 function getR2FinalOA(r1Value, r2Value){
   if (r1Value === null || r2Value === null) return null;
   return Math.round(((r1Value + r2Value) / 2) * 100) / 100;
@@ -1308,6 +1313,7 @@ function rcStatsHTML(report = 'R1'){
   const subjData = rcCalcReport(report);
   let sumAll = 0, cntAll = 0;
   const graded = [];
+  const avgScoreList = [];
   subjData.forEach(sd => {
     if (sd.isBiotech) {
       if (sd.main && sd.main.filledCount > 0) {
@@ -1320,8 +1326,10 @@ function rcStatsHTML(report = 'R1'){
       sd.avgs.forEach(v => { if (v !== null){ sumAll += v; cntAll++; } });
       if (sd.grade !== null) graded.push(sd.grade);
     }
+    const a = getSubjectAvgScore(sd);
+    if (a !== null) avgScoreList.push(a);
   });
-  const predAvg = graded.length ? graded.reduce((a, b) => a + b, 0) / graded.length : null;
+  const avgScoreAvg = avgScoreList.length ? avgScoreList.reduce((a, b) => a + b, 0) / avgScoreList.length : null;
   const sumDisplay = Number.isInteger(sumAll) ? sumAll : sumAll.toFixed(1);
 
   if (report === 'R1'){
@@ -1335,7 +1343,7 @@ function rcStatsHTML(report = 'R1'){
       <div class="stat"><div class="stat-icon" style="background:rgba(91,94,240,.13)">📊</div>
         <div><div class="stat-val">${graded.length}/9</div><div class="stat-lbl">已評科目 (R1)</div></div></div>
       <div class="stat"><div class="stat-icon" style="background:rgba(16,185,129,.13)">🏆</div>
-        <div><div class="stat-val">${predAvg !== null ? predAvg.toFixed(2) : '—'}</div><div class="stat-lbl">平均</div></div></div>
+        <div><div class="stat-val">${avgScoreAvg !== null ? avgScoreAvg.toFixed(2) : '—'}</div><div class="stat-lbl">平均</div></div></div>
       <div class="stat"><div class="stat-icon" style="background:rgba(245,158,11,.14)">🎯</div>
         <div><div class="stat-val">${actualAvg !== null ? actualAvg.toFixed(2) : '—'}</div><div class="stat-lbl">R1 Actual 平均（${actualValues.length} 科）</div></div></div>
       <div class="stat"><div class="stat-icon" style="background:rgba(139,92,246,.13)">Σ</div>
@@ -1356,7 +1364,7 @@ function rcStatsHTML(report = 'R1'){
     <div class="stat"><div class="stat-icon" style="background:rgba(91,94,240,.13)">📊</div>
       <div><div class="stat-val">${graded.length}/9</div><div class="stat-lbl">已評科目 (R2)</div></div></div>
     <div class="stat"><div class="stat-icon" style="background:rgba(16,185,129,.13)">🏆</div>
-      <div><div class="stat-val">${predAvg !== null ? predAvg.toFixed(2) : '—'}</div><div class="stat-lbl">平均</div></div></div>
+      <div><div class="stat-val">${avgScoreAvg !== null ? avgScoreAvg.toFixed(2) : '—'}</div><div class="stat-lbl">平均</div></div></div>
     <div class="stat"><div class="stat-icon" style="background:rgba(225,29,72,.13)">🎓</div>
       <div><div class="stat-val">${finalAvg !== null ? finalAvg.toFixed(2) : '—'}</div><div class="stat-lbl">R2 Final 平均</div></div></div>
     <div class="stat"><div class="stat-icon" style="background:rgba(139,92,246,.13)">Σ</div>
@@ -1372,7 +1380,6 @@ function rcStandardRow(sd, report, r1Data){
       v === null ? '<span class="muted" style="font-weight:400">–</span>' : v
     }</td>`;
   }).join('');
-  const gc = sd.grade === null ? '' : sd.grade >= 6 ? 'hi' : sd.grade >= 4 ? 'mid' : 'lo';
   const hasAny = sd.filledCount > 0;
   const subjHead = `<td><span data-act="jump-to-feedback-subj" data-subj="${esc(sd.def.key)}" style="display:flex;align-items:center;gap:8px;cursor:pointer" title="點擊查看該科反饋">
       <span style="width:8px;height:8px;border-radius:99px;background:${subjColor(sd.def.key)};flex:0 0 8px"></span>
@@ -1382,7 +1389,6 @@ function rcStandardRow(sd, report, r1Data){
   const avgCell = `<td style="text-align:center">
       ${hasAny ? `<div style="font-weight:800;font-size:13.5px">${sd.avgScore.toFixed(2)}</div>` : '<span class="muted" style="font-weight:400">–</span>'}
     </td>`;
-  const predCell = `<td style="text-align:center"><span class="rc-grade ${gc}" style="display:inline-block;min-width:34px;padding:3px 0">${sd.grade ?? '—'}</span></td>`;
 
   if (report === 'R1'){
     const actual = getR1Actual(sd.def.key);
@@ -1391,7 +1397,7 @@ function rcStandardRow(sd, report, r1Data){
                data-act="rcg-actual-oa" data-subject="${esc(sd.def.key)}"
                placeholder="—" style="width:56px;padding:4px 4px;text-align:center;font-weight:750">
       </td>`;
-        return `<tr>${subjHead}${cells}${avgCell}${actualCell}
+    return `<tr>${subjHead}${cells}${avgCell}${actualCell}
       <td style="text-align:right" class="tiny muted">${sd.count ? sd.count + ' 筆' : '—'}</td></tr>`;
   }
 
@@ -1403,9 +1409,8 @@ function rcStandardRow(sd, report, r1Data){
       <span class="rc-grade" style="display:inline-block;min-width:34px;padding:3px 0">${r1.value ?? '—'}</span>
       <div class="tiny muted" style="font-weight:600;margin-top:1px;font-size:9px">${r1.source === 'actual' ? 'Actual' : '未填'}</div>
     </td>`;
-  const r2PredCell = `<td style="text-align:center"><span class="rc-grade ${gc}" style="display:inline-block;min-width:34px;padding:3px 0">${r2Pred ?? '—'}</span></td>`;
   const finalCell = `<td style="text-align:center"><span class="rc-grade ${finalGc}" style="display:inline-block;min-width:40px;padding:3px 0;font-weight:850">${finalOA ?? '—'}</span></td>`;
-    return `<tr>${subjHead}${cells}${avgCell}${r1Cell}${finalCell}
+  return `<tr>${subjHead}${cells}${avgCell}${r1Cell}${finalCell}
     <td style="text-align:right" class="tiny muted">${sd.count ? sd.count + ' 筆' : '—'}</td></tr>`;
 }
 
@@ -1439,14 +1444,12 @@ function rcBiotechRow(sd, report, r1Data){
   const totalDisplay = avgScore === null
     ? '<span class="muted" style="font-weight:400">–</span>'
     : `<div style="font-weight:800;font-size:13.5px">${avgScore.toFixed(2)}</div>`;
-  const gc = combined.grade === null ? '' : combined.grade >= 6 ? 'hi' : combined.grade >= 4 ? 'mid' : 'lo';
   const subjHead = `<td><span data-act="jump-to-feedback-subj" data-subj="Biotech" style="display:flex;align-items:center;gap:8px;cursor:pointer" title="點擊查看該科反饋">
       <span style="width:8px;height:8px;border-radius:99px;background:${subjColor('Biotech')};flex:0 0 8px"></span>
       <b style="font-size:12.5px">Biotech</b>
       <span class="tiny muted" style="font-weight:600;opacity:.6">💬</span>
     </span></td>`;
   const avgCell = `<td style="text-align:center">${totalDisplay}</td>`;
-  const predCell = `<td style="text-align:center"><span class="rc-grade ${gc}" style="display:inline-block;min-width:34px;padding:3px 0">${combined.grade ?? '—'}</span></td>`;
 
   if (report === 'R1'){
     const actual = getR1Actual('Biotech');
@@ -1455,7 +1458,7 @@ function rcBiotechRow(sd, report, r1Data){
                data-act="rcg-actual-oa" data-subject="Biotech"
                placeholder="—" style="width:56px;padding:4px 4px;text-align:center;font-weight:750">
       </td>`;
-        return `<tr>${subjHead}${cells}${avgCell}${actualCell}
+    return `<tr>${subjHead}${cells}${avgCell}${actualCell}
       <td style="text-align:right" class="tiny muted">${sd.count ? sd.count + ' 筆' : '—'}</td></tr>`;
   }
 
@@ -1467,9 +1470,8 @@ function rcBiotechRow(sd, report, r1Data){
       <span class="rc-grade" style="display:inline-block;min-width:34px;padding:3px 0">${r1.value ?? '—'}</span>
       <div class="tiny muted" style="font-weight:600;margin-top:1px;font-size:9px">${r1.source === 'actual' ? 'Actual' : '未填'}</div>
     </td>`;
-  const r2PredCell = `<td style="text-align:center"><span class="rc-grade ${gc}" style="display:inline-block;min-width:34px;padding:3px 0">${r2Pred ?? '—'}</span></td>`;
   const finalCell = `<td style="text-align:center"><span class="rc-grade ${finalGc}" style="display:inline-block;min-width:40px;padding:3px 0;font-weight:850">${finalOA ?? '—'}</span></td>`;
-    return `<tr>${subjHead}${cells}${avgCell}${r1Cell}${finalCell}
+  return `<tr>${subjHead}${cells}${avgCell}${r1Cell}${finalCell}
     <td style="text-align:right" class="tiny muted">${sd.count ? sd.count + ' 筆' : '—'}</td></tr>`;
 }
 
@@ -1481,21 +1483,21 @@ function rcSummaryHTML(report = 'R1'){
     : rcStandardRow(sd, report, r1Data)
   ).join('');
   if (report === 'R1'){
-    return `<div class="scroll-x"><table class="tbl" style="min-width:760px">
+    return `<div class="scroll-x"><table class="tbl" style="min-width:680px">
       <thead><tr>
         <th>科目</th><th style="text-align:center">A/I</th><th style="text-align:center">B/II</th>
         <th style="text-align:center">C/III</th><th style="text-align:center">D/IV</th><th style="text-align:center">E/V</th>
-                <th style="text-align:center">平均</th>
+        <th style="text-align:center">平均</th>
         <th style="text-align:center">R1 Actual OA</th><th style="text-align:right">紀錄</th>
       </tr></thead>
       <tbody>${rows}</tbody>
     </table></div>`;
   }
-  return `<div class="scroll-x"><table class="tbl" style="min-width:820px">
+  return `<div class="scroll-x"><table class="tbl" style="min-width:720px">
     <thead><tr>
       <th>科目</th><th style="text-align:center">A/I</th><th style="text-align:center">B/II</th>
       <th style="text-align:center">C/III</th><th style="text-align:center">D/IV</th><th style="text-align:center">E/V</th>
-            <th style="text-align:center">平均</th><th style="text-align:center">R1 OA</th>
+      <th style="text-align:center">平均</th><th style="text-align:center">R1 Actual OA</th>
       <th style="text-align:center">R2 Final OA</th><th style="text-align:right">紀錄</th>
     </tr></thead>
     <tbody>${rows}</tbody>
@@ -1721,7 +1723,7 @@ const NAV = [
 ];
 
 /* =====================================================================
-   DETOX — Quotes / Ambience / Bubbles
+   DETOX — Quotes
    ===================================================================== */
 const DETOX_QUOTES = [
   {zh:'你已經很努力了。', en:"You've already done enough."},
@@ -3143,9 +3145,15 @@ VIEWS.report = function(){
       </div>`).join('')}
     </div>`;
 
+  const r1Note = report === 'R1' ? `
+    <div class="tiny muted" style="margin-top:8px;line-height:1.65;padding:8px 12px;background:var(--surface-2);border-radius:8px">
+      <b style="color:var(--text)">R1 Actual OA：</b>
+      請在下方表格最右欄手動填寫（1–7）。未填時，Report 2 頁面的 R1 Actual OA 與 R2 Final OA 會顯示「—」。
+    </div>` : '';
+
   const r2Note = report === 'R2' ? `
     <div class="tiny muted" style="margin-top:8px;line-height:1.65;padding:8px 12px;background:var(--surface-2);border-radius:8px">
-            <b style="color:var(--text)">R2 Final OA 計算：</b>
+      <b style="color:var(--text)">R2 Final OA 計算：</b>
       (R1 Actual OA + R2 平均) / 2 — R1 Actual OA 需在 Report 1 頁面手動填寫。
       若 R1 Actual OA 未填，R2 Final OA 顯示「—」。
     </div>` : '';
@@ -3170,9 +3178,10 @@ VIEWS.report = function(){
   <div class="card" style="margin-bottom:12px">
     <div class="card-head">
       <div class="card-title">💯 ${report} 科目 Criterion 彙總</div>
-      <span class="tiny muted">${report === 'R1' ? 'Predicted + Actual OA' : 'R1 → R2 Final OA'}</span>
+      <span class="tiny muted">${report === 'R1' ? '填寫 R1 Actual OA' : 'R1 Actual OA → R2 Final OA'}</span>
     </div>
     <div id="rcSummary">${rcSummaryHTML(report)}</div>
+    ${r1Note}
     ${r2Note}
   </div>
 
@@ -3777,9 +3786,10 @@ VIEWS.guide = function(){
   ${sec('六、成績單與 Biotech Lab', 'MYP 換算 · R1 / R2 雙報表', tbl(
     ['項目', '說明'],
     [
-      ['Report 1', '學期中預測成績 + 可填 Actual OA（1–7）'],
-      ['Report 2', '學期末預測 + Final OA，計算為 (R1 OA + R2 Predicted) / 2'],
-      ['R1 OA 取值', '需在 Report 1 頁面手動填寫 Actual OA（1–7），未填時 R2 Final OA 顯示「—」'],
+      ['Report 1', '學期中預測成績 + 手動填 R1 Actual OA（1–7）'],
+      ['Report 2', '學期末 Final OA，計算為 (R1 Actual OA + R2 平均) / 2'],
+      ['R1 Actual OA', '需在 Report 1 頁面手動填寫，未填時 R2 Final OA 顯示「—」'],
+      ['平均（統計卡）', '取匯總表「平均」欄的平均（0–8 分制原始平均）'],
       ['一般科目', '4 個 Criterion，每項 0–8，總分 32'],
       ['Biotech Main', '5 個 Criterion（I–V），每項 0–10，總分 50'],
       ['Biotech Lab', '4 個 Criterion，每項原始 0–5，×1.6 換成 8 分制（總分 32）'],
@@ -3911,7 +3921,7 @@ VIEWS.settings = function(){
 
   <div class="card">
     <div class="card-head"><div class="card-title">ℹ️ 關於</div></div>
-    <div class="kv"><span>版本 Version</span><b>3.11（成績單 R1 / R2）</b></div>
+    <div class="kv"><span>版本 Version</span><b>3.12（成績單 R1 / R2 手動 Actual OA）</b></div>
     <div class="kv"><span>適用 For</span><b>IB MYP Grade 9</b></div>
     <div class="kv"><span>儲存 Storage</span><b>Local + Cloud</b></div>
   </div>`;
@@ -4697,7 +4707,7 @@ document.addEventListener('change', e => {
     }
     return;
   }
-  /* R1 Actual OA 輸入 */
+  /* R1 Actual OA 手動輸入 */
   if (act === 'rcg-actual-oa'){
     const subj = el.dataset.subject;
     const raw = el.value.trim();
