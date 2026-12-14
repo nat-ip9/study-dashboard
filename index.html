@@ -259,7 +259,7 @@ details.acc summary:hover{background:var(--surface-2)}
 .rc-grade.mid{background:rgba(245,158,11,.14);color:#c47a06}
 .rc-grade.lo{background:rgba(239,68,68,.13);color:#dc2626}
 
-.rcg-row{display:grid;grid-template-columns:minmax(110px,1.3fr) 108px 80px repeat(5,54px) 34px;gap:6px;align-items:center;padding:5px 6px;border-radius:9px;transition:.13s}
+.rcg-row{display:grid;grid-template-columns:minmax(110px,1.3fr) 108px 80px 44px repeat(5,54px) 34px;gap:6px;align-items:center;padding:5px 6px;border-radius:9px;transition:.13s}
 .rcg-row:hover{background:var(--surface-2)}
 .rcg-row.rcg-head{font-size:10px;font-weight:750;color:var(--muted);letter-spacing:.6px;text-transform:uppercase;padding-bottom:2px}
 .rcg-row.rcg-head:hover{background:transparent}
@@ -441,7 +441,7 @@ details.acc summary:hover{background:var(--surface-2)}
 .tl-item .tl-del{position:absolute;top:8px;right:8px;opacity:0;transition:.14s}
 .tl-item:hover .tl-del{opacity:1}
 
-/* ---------- Todo Timeline (moved from VIEWS.todo) ---------- */
+/* ---------- Todo Timeline ---------- */
 .todo-layout{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
 .timeline-container{padding:0;overflow:hidden;display:flex;flex-direction:column;height:70vh}
 .timeline-grid{position:relative;overflow-y:auto;flex:1}
@@ -514,7 +514,7 @@ details.acc summary:hover{background:var(--surface-2)}
   .day-chip .wd{font-size:9.5px}
   .sched-grid{grid-template-columns:1fr}
   .topbar h2{font-size:17px}
-  .rcg-row{grid-template-columns:minmax(80px,1.1fr) 88px 70px repeat(5,44px) 28px;gap:4px;padding:4px 3px}
+  .rcg-row{grid-template-columns:minmax(80px,1.1fr) 88px 70px 40px repeat(5,44px) 28px;gap:4px;padding:4px 3px}
   .rcg-row .input{padding:5px 4px;font-size:11.5px}
   .todo-layout{grid-template-columns:1fr}
   .detox-grid{grid-template-columns:1fr}
@@ -605,7 +605,7 @@ details.acc summary:hover{background:var(--surface-2)}
 <div class="toast" id="toast"></div>
 
 <script>
-
+    
 /* =====================================================================
    1. UTILITIES
    ===================================================================== */
@@ -625,15 +625,10 @@ const fmtLong  = iso => { const d = parseISO(iso); return `${d.getFullYear()}/${
 const WD       = ['日','一','二','三','四','五','六'];
 const weekStart = iso => { const d = parseISO(iso); return addDays(iso, -((d.getDay()+6)%7)); };
 
-/* 時間格式：秒 → MM:SS 或 H:MM:SS */
 function fmtDuration(sec){
   sec = Math.max(0, Math.floor(sec || 0));
   const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
   return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
-}
-function fmtHours(sec){
-  const h = (sec || 0) / 3600;
-  return (Math.round(h * 10) / 10) + 'h';
 }
 
 let toastTimer;
@@ -670,6 +665,24 @@ const minsToTime = m => { const h = Math.floor(m/60), min = m%60; return `${pad(
 const LS_KEY = 'nathan-study-dashboard-v1';
 const REV_OFFSETS = [1, 2, 4, 6];
 const REV_DAYNUM  = [2, 3, 5, 7];
+
+/* RC_SUBJECTS 提前聲明，供 normalizeState 引用 */
+const RC_SUBJECTS = [
+  {key:'Chinese',    crit:['A','B','C','D'],         maxPer:8,  cuts:[28,24,19,15,10,6]},
+  {key:'MfE',        crit:['A','B','C','D'],         maxPer:8,  cuts:[28,24,19,15,10,6]},
+  {key:'English',    crit:['A','B','C','D'],         maxPer:8,  cuts:[28,24,19,15,10,6]},
+  {key:'Math',       crit:['A','B','C','D'],         maxPer:8,  cuts:[28,24,19,15,10,6]},
+  {key:'INS',        crit:['A','B','C','D'],         maxPer:8,  cuts:[28,24,19,15,10,6]},
+  {key:'Sciences',   crit:['A','B','C','D'],         maxPer:8,  cuts:[28,24,19,15,10,6]},
+  {key:'PHE',        crit:['A','B','C','D'],         maxPer:8,  cuts:[28,24,19,15,10,6]},
+  {key:'Humanities', crit:['A','B','C','D'],         maxPer:8,  cuts:[28,24,19,15,10,6]},
+  {key:'Biotech',    crit:['I','II','III','IV','V'], maxPer:10, cuts:[44,38,30,24,16,10],
+    variants: {
+      main: { crit:['I','II','III','IV','V'],  maxPer:10 },
+      lab:  { crit:['SM','Coll','TM','LS'],    maxPer:5  }
+    }
+  }
+];
 
 const DEFAULT_SUBJECTS = ['Chinese','English','Math','Sciences','INS','Humanities','Biotech','PHE','MfE','Design','Arts','Other'];
 
@@ -766,6 +779,8 @@ const DEFAULT_STATE = {
   feedback:structuredClone(DEFAULT_FEEDBACK),
   schedule:structuredClone(DEFAULT_SCHEDULE),
   reportGrades:[],
+  actualOA:{},
+  reportTab:'R1',
   detoxVolumes:{ rain:0, waves:0, fire:0, coffee:0, forest:0, chime:0 },
   editingTodoId: null,
   todos:[
@@ -831,7 +846,6 @@ const DEFAULT_STATE = {
     {id:'m3', grade:'G11', label:'CAS 啟動與 EE 開題', note:'CAS 三大類、EE 題目定稿'},
     {id:'m4', grade:'G12', label:'早申與正式遞交', note:'早申 / 主輪、面試'}
   ],
-  /* 複習計時 */
   reviewSessions:[],
   reviewTimer:{ running:false, startedAt:null, accumulated:0, subject:'', note:'' },
   reviewRange:6
@@ -848,14 +862,29 @@ function normalizeState(raw){
   if (!Array.isArray(merged.subjects) || !merged.subjects.length) merged.subjects = [...DEFAULT_SUBJECTS];
   if (!Array.isArray(merged.feedback)) merged.feedback = structuredClone(DEFAULT_FEEDBACK);
   if (!merged.schedule || typeof merged.schedule !== 'object') merged.schedule = structuredClone(DEFAULT_SCHEDULE);
+
   if (!Array.isArray(merged.reportGrades)) merged.reportGrades = [];
   merged.reportGrades = merged.reportGrades.map(g => {
     if (!g || typeof g !== 'object') return null;
     if (!g.id) g.id = uid();
     if (g.subject === 'Biotech' && !g.variant) g.variant = 'main';
     if (!Array.isArray(g.scores)) g.scores = [null,null,null,null,null];
+    if (!['R1','R2'].includes(g.report)) g.report = 'R1';
     return g;
   }).filter(Boolean);
+
+  if (!merged.actualOA || typeof merged.actualOA !== 'object') merged.actualOA = {};
+  RC_SUBJECTS.forEach(def => {
+    const v = merged.actualOA[def.key];
+    if (v !== null && v !== undefined){
+      const n = parseInt(v, 10);
+      merged.actualOA[def.key] = isNaN(n) ? null : Math.max(1, Math.min(7, n));
+    } else {
+      merged.actualOA[def.key] = null;
+    }
+  });
+  if (!['R1','R2'].includes(merged.reportTab)) merged.reportTab = 'R1';
+
   if (!Array.isArray(merged.todos)) merged.todos = [];
   merged.todos = merged.todos.map(t => {
     if (!t || typeof t !== 'object') return null;
@@ -931,7 +960,6 @@ function normalizeState(raw){
   if (!merged.oppFilterCat) merged.oppFilterCat = 'All';
   if (!merged.oppFilterStatus) merged.oppFilterStatus = 'All';
 
-  /* 複習計時 */
   if (!Array.isArray(merged.reviewSessions)) merged.reviewSessions = [];
   merged.reviewSessions = merged.reviewSessions.map(s => {
     if (!s || typeof s !== 'object') return null;
@@ -1181,24 +1209,8 @@ function getAssessRelated(subject, criteria){
 }
 
 /* =====================================================================
-   4b. REPORT CARD
+   4b. REPORT CARD  (v3.11)
    ===================================================================== */
-const RC_SUBJECTS = [
-  {key:'Chinese',    crit:['A','B','C','D'],         maxPer:8,  cuts:[28,24,19,15,10,6]},
-  {key:'MfE',        crit:['A','B','C','D'],         maxPer:8,  cuts:[28,24,19,15,10,6]},
-  {key:'English',    crit:['A','B','C','D'],         maxPer:8,  cuts:[28,24,19,15,10,6]},
-  {key:'Math',       crit:['A','B','C','D'],         maxPer:8,  cuts:[28,24,19,15,10,6]},
-  {key:'INS',        crit:['A','B','C','D'],         maxPer:8,  cuts:[28,24,19,15,10,6]},
-  {key:'Sciences',   crit:['A','B','C','D'],         maxPer:8,  cuts:[28,24,19,15,10,6]},
-  {key:'PHE',        crit:['A','B','C','D'],         maxPer:8,  cuts:[28,24,19,15,10,6]},
-  {key:'Humanities', crit:['A','B','C','D'],         maxPer:8,  cuts:[28,24,19,15,10,6]},
-  {key:'Biotech',    crit:['I','II','III','IV','V'], maxPer:10, cuts:[44,38,30,24,16,10],
-    variants: {
-      main: { crit:['I','II','III','IV','V'],  maxPer:10 },
-      lab:  { crit:['SM','Coll','TM','LS'],    maxPer:5  }
-    }
-  }
-];
 function ibGradeFromTotal(total, cuts){
   for (let i = 0; i < cuts.length; i++) if (total >= cuts[i]) return 7 - i;
   return 1;
@@ -1246,6 +1258,7 @@ function calcBiotech(def, recs){
     count: recs.length, filledCount: mainFilled.length + lab8Filled.length
   };
 }
+/* 無參數版本：所有評估混算，feedback 頁的 filterStat 使用 */
 function rcCalc(){
   const grades = state.reportGrades || [];
   return RC_SUBJECTS.map(def => {
@@ -1260,8 +1273,39 @@ function rcCalc(){
     return { def, avgs, total, complete, grade, count: recs.length, filledCount: filled.length, avgScore };
   });
 }
-function rcStatsHTML(){
-  const subjData = rcCalc();
+/* 按 R1 / R2 過濾 */
+function rcCalcReport(report){
+  const grades = (state.reportGrades || []).filter(g => (g.report || 'R1') === report);
+  return RC_SUBJECTS.map(def => {
+    const recs = grades.filter(r => r.subject === def.key);
+    if (def.key === 'Biotech') return calcBiotech(def, recs);
+    const avgs = avgPerCriterion(recs, def.crit.length);
+    const filled = avgs.filter(v => v !== null);
+    const total = filled.reduce((a, b) => a + b, 0);
+    const complete = filled.length === def.crit.length;
+    const grade = complete ? ibGradeFromTotal(total, def.cuts) : null;
+    const avgScore = filled.length ? total / filled.length : null;
+    return { def, avgs, total, complete, grade, count: recs.length, filledCount: filled.length, avgScore };
+  });
+}
+function getSubjectPredicted(sd){
+  return sd.isBiotech ? sd.combined.grade : sd.grade;
+}
+function getR1Actual(key){
+  const v = state.actualOA?.[key];
+  return (v === null || v === undefined) ? null : v;
+}
+function getR1OA(key, r1Data){
+  const actual = getR1Actual(key);
+  return { value: actual, source: actual !== null ? 'actual' : 'empty' };
+}
+function getR2FinalOA(r1Value, r2Value){
+  if (r1Value === null || r2Value === null) return null;
+  return Math.round(((r1Value + r2Value) / 2) * 100) / 100;
+}
+
+function rcStatsHTML(report = 'R1'){
+  const subjData = rcCalcReport(report);
   let sumAll = 0, cntAll = 0;
   const graded = [];
   subjData.forEach(sd => {
@@ -1277,21 +1321,50 @@ function rcStatsHTML(){
       if (sd.grade !== null) graded.push(sd.grade);
     }
   });
-  const avg = cntAll ? sumAll / cntAll : null;
-  const oa  = graded.length ? graded.reduce((a, b) => a + b, 0) / graded.length : null;
+  const predAvg = graded.length ? graded.reduce((a, b) => a + b, 0) / graded.length : null;
   const sumDisplay = Number.isInteger(sumAll) ? sumAll : sumAll.toFixed(1);
+
+  if (report === 'R1'){
+    const actualValues = [];
+    RC_SUBJECTS.forEach(def => {
+      const v = getR1Actual(def.key);
+      if (v !== null) actualValues.push(v);
+    });
+    const actualAvg = actualValues.length ? actualValues.reduce((a,b)=>a+b,0)/actualValues.length : null;
+    return `
+      <div class="stat"><div class="stat-icon" style="background:rgba(91,94,240,.13)">📊</div>
+        <div><div class="stat-val">${graded.length}/9</div><div class="stat-lbl">已評科目 (R1)</div></div></div>
+      <div class="stat"><div class="stat-icon" style="background:rgba(16,185,129,.13)">🏆</div>
+        <div><div class="stat-val">${predAvg !== null ? predAvg.toFixed(2) : '—'}</div><div class="stat-lbl">R1 Predicted 平均</div></div></div>
+      <div class="stat"><div class="stat-icon" style="background:rgba(245,158,11,.14)">🎯</div>
+        <div><div class="stat-val">${actualAvg !== null ? actualAvg.toFixed(2) : '—'}</div><div class="stat-lbl">R1 Actual 平均（${actualValues.length} 科）</div></div></div>
+      <div class="stat"><div class="stat-icon" style="background:rgba(139,92,246,.13)">Σ</div>
+        <div><div class="stat-val">${sumDisplay}</div><div class="stat-lbl">標準化總分（${cntAll}）</div></div></div>
+    `;
+  }
+  const r1Data = rcCalcReport('R1');
+  const finalValues = [];
+  subjData.forEach(sd => {
+    const key = sd.def.key;
+    const r2Pred = getSubjectPredicted(sd);
+    const r1 = getR1OA(key, r1Data);
+    const finalOA = getR2FinalOA(r1.value, r2Pred);
+    if (finalOA !== null) finalValues.push(finalOA);
+  });
+  const finalAvg = finalValues.length ? finalValues.reduce((a,b)=>a+b,0)/finalValues.length : null;
   return `
     <div class="stat"><div class="stat-icon" style="background:rgba(91,94,240,.13)">📊</div>
-      <div><div class="stat-val">${graded.length}/9</div><div class="stat-lbl">已評科目</div></div></div>
+      <div><div class="stat-val">${graded.length}/9</div><div class="stat-lbl">已評科目 (R2)</div></div></div>
     <div class="stat"><div class="stat-icon" style="background:rgba(16,185,129,.13)">🏆</div>
-      <div><div class="stat-val">${oa !== null ? oa.toFixed(2) : '—'}</div><div class="stat-lbl">Total OA</div></div></div>
-    <div class="stat"><div class="stat-icon" style="background:rgba(139,92,246,.13)">📐</div>
-      <div><div class="stat-val">${avg !== null ? avg.toFixed(2) : '—'}</div><div class="stat-lbl">標準平均 (0–8)</div></div></div>
-    <div class="stat"><div class="stat-icon" style="background:rgba(245,158,11,.14)">Σ</div>
+      <div><div class="stat-val">${predAvg !== null ? predAvg.toFixed(2) : '—'}</div><div class="stat-lbl">R2 Predicted 平均</div></div></div>
+    <div class="stat"><div class="stat-icon" style="background:rgba(225,29,72,.13)">🎓</div>
+      <div><div class="stat-val">${finalAvg !== null ? finalAvg.toFixed(2) : '—'}</div><div class="stat-lbl">R2 Final 平均</div></div></div>
+    <div class="stat"><div class="stat-icon" style="background:rgba(139,92,246,.13)">Σ</div>
       <div><div class="stat-val">${sumDisplay}</div><div class="stat-lbl">標準化總分（${cntAll}）</div></div></div>
   `;
 }
-function rcStandardRow(sd){
+
+function rcStandardRow(sd, report, r1Data){
   const cells = [...Array(5)].map((_, i) => {
     if (i >= sd.def.crit.length) return `<td style="text-align:center" class="tiny muted">·</td>`;
     const v = sd.avgs[i];
@@ -1301,21 +1374,42 @@ function rcStandardRow(sd){
   }).join('');
   const gc = sd.grade === null ? '' : sd.grade >= 6 ? 'hi' : sd.grade >= 4 ? 'mid' : 'lo';
   const hasAny = sd.filledCount > 0;
-  return `<tr>
-    <td><span data-act="jump-to-feedback-subj" data-subj="${esc(sd.def.key)}" style="display:flex;align-items:center;gap:8px;cursor:pointer" title="點擊查看該科反饋">
+  const subjHead = `<td><span data-act="jump-to-feedback-subj" data-subj="${esc(sd.def.key)}" style="display:flex;align-items:center;gap:8px;cursor:pointer" title="點擊查看該科反饋">
       <span style="width:8px;height:8px;border-radius:99px;background:${subjColor(sd.def.key)};flex:0 0 8px"></span>
       <b style="font-size:12.5px">${sd.def.key}</b>
       <span class="tiny muted" style="font-weight:600;opacity:.6">💬</span>
-    </span></td>
-    ${cells}
-    <td style="text-align:center">
+    </span></td>`;
+  const avgCell = `<td style="text-align:center">
       ${hasAny ? `<div style="font-weight:800;font-size:13.5px">${sd.avgScore.toFixed(2)}</div>` : '<span class="muted" style="font-weight:400">–</span>'}
-    </td>
-    <td style="text-align:center"><span class="rc-grade ${gc}" style="display:inline-block;min-width:34px;padding:3px 0">${sd.grade ?? '—'}</span></td>
-    <td style="text-align:right" class="tiny muted">${sd.count ? sd.count + ' 筆' : '—'}</td>
-  </tr>`;
+    </td>`;
+  const predCell = `<td style="text-align:center"><span class="rc-grade ${gc}" style="display:inline-block;min-width:34px;padding:3px 0">${sd.grade ?? '—'}</span></td>`;
+
+  if (report === 'R1'){
+    const actual = getR1Actual(sd.def.key);
+    const actualCell = `<td style="text-align:center">
+        <input class="input rcg-num" type="number" min="1" max="7" step="1" value="${actual ?? ''}"
+               data-act="rcg-actual-oa" data-subject="${esc(sd.def.key)}"
+               placeholder="—" style="width:56px;padding:4px 4px;text-align:center;font-weight:750">
+      </td>`;
+    return `<tr>${subjHead}${cells}${avgCell}${predCell}${actualCell}
+      <td style="text-align:right" class="tiny muted">${sd.count ? sd.count + ' 筆' : '—'}</td></tr>`;
+  }
+
+  const r1 = getR1OA(sd.def.key, r1Data);
+  const r2Pred = getSubjectPredicted(sd);
+  const finalOA = getR2FinalOA(r1.value, r2Pred);
+  const finalGc = finalOA === null ? '' : finalOA >= 6 ? 'hi' : finalOA >= 4 ? 'mid' : 'lo';
+  const r1Cell = `<td style="text-align:center">
+      <span class="rc-grade" style="display:inline-block;min-width:34px;padding:3px 0">${r1.value ?? '—'}</span>
+      <div class="tiny muted" style="font-weight:600;margin-top:1px;font-size:9px">${r1.source === 'actual' ? 'Actual' : '未填'}</div>
+    </td>`;
+  const r2PredCell = `<td style="text-align:center"><span class="rc-grade ${gc}" style="display:inline-block;min-width:34px;padding:3px 0">${r2Pred ?? '—'}</span></td>`;
+  const finalCell = `<td style="text-align:center"><span class="rc-grade ${finalGc}" style="display:inline-block;min-width:40px;padding:3px 0;font-weight:850">${finalOA ?? '—'}</span></td>`;
+  return `<tr>${subjHead}${cells}${avgCell}${r1Cell}${r2PredCell}${finalCell}
+    <td style="text-align:right" class="tiny muted">${sd.count ? sd.count + ' 筆' : '—'}</td></tr>`;
 }
-function rcBiotechRow(sd){
+
+function rcBiotechRow(sd, report, r1Data){
   const { main, lab, combined } = sd;
   const hasMain = main.filledCount > 0;
   const hasLab  = lab.filledCount > 0;
@@ -1346,35 +1440,74 @@ function rcBiotechRow(sd){
     ? '<span class="muted" style="font-weight:400">–</span>'
     : `<div style="font-weight:800;font-size:13.5px">${avgScore.toFixed(2)}</div>`;
   const gc = combined.grade === null ? '' : combined.grade >= 6 ? 'hi' : combined.grade >= 4 ? 'mid' : 'lo';
-  return `<tr>
-    <td><span data-act="jump-to-feedback-subj" data-subj="Biotech" style="display:flex;align-items:center;gap:8px;cursor:pointer" title="點擊查看該科反饋">
+  const subjHead = `<td><span data-act="jump-to-feedback-subj" data-subj="Biotech" style="display:flex;align-items:center;gap:8px;cursor:pointer" title="點擊查看該科反饋">
       <span style="width:8px;height:8px;border-radius:99px;background:${subjColor('Biotech')};flex:0 0 8px"></span>
       <b style="font-size:12.5px">Biotech</b>
       <span class="tiny muted" style="font-weight:600;opacity:.6">💬</span>
-    </span></td>
-    ${cells}
-    <td style="text-align:center">${totalDisplay}</td>
-    <td style="text-align:center"><span class="rc-grade ${gc}" style="display:inline-block;min-width:34px;padding:3px 0">${combined.grade ?? '—'}</span></td>
-    <td style="text-align:right" class="tiny muted">${sd.count ? sd.count + ' 筆' : '—'}</td>
-  </tr>`;
+    </span></td>`;
+  const avgCell = `<td style="text-align:center">${totalDisplay}</td>`;
+  const predCell = `<td style="text-align:center"><span class="rc-grade ${gc}" style="display:inline-block;min-width:34px;padding:3px 0">${combined.grade ?? '—'}</span></td>`;
+
+  if (report === 'R1'){
+    const actual = getR1Actual('Biotech');
+    const actualCell = `<td style="text-align:center">
+        <input class="input rcg-num" type="number" min="1" max="7" step="1" value="${actual ?? ''}"
+               data-act="rcg-actual-oa" data-subject="Biotech"
+               placeholder="—" style="width:56px;padding:4px 4px;text-align:center;font-weight:750">
+      </td>`;
+    return `<tr>${subjHead}${cells}${avgCell}${predCell}${actualCell}
+      <td style="text-align:right" class="tiny muted">${sd.count ? sd.count + ' 筆' : '—'}</td></tr>`;
+  }
+
+  const r1 = getR1OA('Biotech', r1Data);
+  const r2Pred = combined.grade;
+  const finalOA = getR2FinalOA(r1.value, r2Pred);
+  const finalGc = finalOA === null ? '' : finalOA >= 6 ? 'hi' : finalOA >= 4 ? 'mid' : 'lo';
+  const r1Cell = `<td style="text-align:center">
+      <span class="rc-grade" style="display:inline-block;min-width:34px;padding:3px 0">${r1.value ?? '—'}</span>
+      <div class="tiny muted" style="font-weight:600;margin-top:1px;font-size:9px">${r1.source === 'actual' ? 'Actual' : '未填'}</div>
+    </td>`;
+  const r2PredCell = `<td style="text-align:center"><span class="rc-grade ${gc}" style="display:inline-block;min-width:34px;padding:3px 0">${r2Pred ?? '—'}</span></td>`;
+  const finalCell = `<td style="text-align:center"><span class="rc-grade ${finalGc}" style="display:inline-block;min-width:40px;padding:3px 0;font-weight:850">${finalOA ?? '—'}</span></td>`;
+  return `<tr>${subjHead}${cells}${avgCell}${r1Cell}${r2PredCell}${finalCell}
+    <td style="text-align:right" class="tiny muted">${sd.count ? sd.count + ' 筆' : '—'}</td></tr>`;
 }
-function rcSummaryHTML(){
-  const subjData = rcCalc();
-  const rows = subjData.map(sd => sd.isBiotech ? rcBiotechRow(sd) : rcStandardRow(sd)).join('');
-  return `<div class="scroll-x"><table class="tbl" style="min-width:680px">
+
+function rcSummaryHTML(report = 'R1'){
+  const subjData = rcCalcReport(report);
+  const r1Data = report === 'R2' ? rcCalcReport('R1') : null;
+  const rows = subjData.map(sd => sd.isBiotech
+    ? rcBiotechRow(sd, report, r1Data)
+    : rcStandardRow(sd, report, r1Data)
+  ).join('');
+  if (report === 'R1'){
+    return `<div class="scroll-x"><table class="tbl" style="min-width:760px">
+      <thead><tr>
+        <th>科目</th><th style="text-align:center">A/I</th><th style="text-align:center">B/II</th>
+        <th style="text-align:center">C/III</th><th style="text-align:center">D/IV</th><th style="text-align:center">E/V</th>
+        <th style="text-align:center">平均</th><th style="text-align:center">R1 Predicted</th>
+        <th style="text-align:center">R1 Actual OA</th><th style="text-align:right">紀錄</th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+    </table></div>`;
+  }
+  return `<div class="scroll-x"><table class="tbl" style="min-width:820px">
     <thead><tr>
       <th>科目</th><th style="text-align:center">A/I</th><th style="text-align:center">B/II</th>
       <th style="text-align:center">C/III</th><th style="text-align:center">D/IV</th><th style="text-align:center">E/V</th>
-      <th style="text-align:center">平均</th><th style="text-align:center">等級</th><th style="text-align:right">紀錄</th>
+      <th style="text-align:center">平均</th><th style="text-align:center">R1 Actual OA</th>
+      <th style="text-align:center">R2 Predicted</th><th style="text-align:center">R2 Final OA</th><th style="text-align:right">紀錄</th>
     </tr></thead>
     <tbody>${rows}</tbody>
   </table></div>`;
 }
+
 function refreshReportSummary(){
+  const report = state.reportTab || 'R1';
   const s = document.getElementById('rcStats');
   const m = document.getElementById('rcSummary');
-  if (s) s.innerHTML = rcStatsHTML();
-  if (m) m.innerHTML = rcSummaryHTML();
+  if (s) s.innerHTML = rcStatsHTML(report);
+  if (m) m.innerHTML = rcSummaryHTML(report);
 }
 
 /* =====================================================================
@@ -2043,7 +2176,6 @@ VIEWS.master = function(){
   const pct = todayTasks.length ? Math.round(doneToday / todayTasks.length * 100) : 100;
   const circ = 2 * Math.PI * 16;
 
-  /* 複習統計（今日 / 本週） */
   const todayReviewSec = state.reviewSessions
     .filter(s => s.date === t)
     .reduce((a, s) => a + s.durationSec, 0);
@@ -2355,7 +2487,7 @@ VIEWS.todo = function(){
   </div>`;
 };
 
-/* ---------- 複習計時（新增頁面） ---------- */
+/* ---------- 複習計時 ---------- */
 function reviewSessionTotalSec(dateISO){
   return state.reviewSessions
     .filter(s => s.date === dateISO)
@@ -2390,13 +2522,11 @@ function reviewHeatmapHTML(months){
   const monthCount = months || 6;
   const endDt = parseISO(today);
   const startDt = new Date(endDt.getFullYear(), endDt.getMonth() - (monthCount - 1), 1);
-  // 對齊到週一
   const startWd = (startDt.getDay() + 6) % 7;
   startDt.setDate(startDt.getDate() - startWd);
   const totalDays = Math.round((endDt - startDt) / 86400000) + 1;
   const weeks = Math.ceil(totalDays / 7);
 
-  // 月份標籤
   const monthLabels = [];
   let lastMonth = -1;
   for (let w = 0; w < weeks; w++){
@@ -2407,14 +2537,12 @@ function reviewHeatmapHTML(months){
     }
   }
 
-  // 收集每天總秒數
   const daySec = {};
   state.reviewSessions.forEach(s => {
     if (!s.date) return;
     daySec[s.date] = (daySec[s.date] || 0) + s.durationSec;
   });
 
-  // 逐週逐日
   let cellsHTML = '';
   for (let w = 0; w < weeks; w++){
     for (let wd = 0; wd < 7; wd++){
@@ -2467,8 +2595,6 @@ VIEWS.review = function(){
   const running = !!rt.running;
 
   const todaySec = reviewSessionTotalSec(t);
-  // 加上「正在進行中」的即時秒數
-  const todayDisplaySec = running ? (todaySec + (rt.accumulated || 0) + Math.floor((Date.now() - rt.startedAt) / 1000) - (rt.accumulated || 0) - Math.floor((Date.now() - rt.startedAt) / 1000) + Math.floor(((rt.accumulated||0) + (Date.now()-rt.startedAt)/1000))) : todaySec;
   const todayLiveSec = (running ? reviewSessionTotalSec(t) + curSec : todaySec);
 
   const weekStartIso = weekStart(t);
@@ -2836,7 +2962,7 @@ VIEWS.feedback = function(){
     return `
       <div style="margin-top:10px;padding:10px 12px;background:var(--surface-2);border-radius:9px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
         <div>
-          <div class="tiny muted" style="font-weight:700">${esc(filter)} 目前等級</div>
+          <div class="tiny muted" style="font-weight:700">${esc(filter)} 目前等級（R1 + R2 混算）</div>
           <div style="display:flex;align-items:baseline;gap:8px;margin-top:3px">
             <span class="rc-grade ${cls}" style="display:inline-block;min-width:34px;padding:3px 0;font-size:14px">${grade ?? '—'}</span>
             ${extra}
@@ -2967,26 +3093,41 @@ function rcgRowHTML(g){
     <input class="input" value="${esc(g.name)}" placeholder="評估名稱" data-act="rcg-name" data-id="${g.id}">
     <select class="input" data-act="rcg-subject" data-id="${g.id}">${RC_SUBJECTS.map(s => `<option value="${s.key}" ${s.key === g.subject ? 'selected' : ''}>${s.key}</option>`).join('')}</select>
     ${variantSelect}
+    <select class="input" data-act="rcg-report" data-id="${g.id}" style="text-align:center;padding-left:4px;padding-right:20px;font-weight:750">
+      <option value="R1" ${(g.report || 'R1') === 'R1' ? 'selected' : ''}>R1</option>
+      <option value="R2" ${g.report === 'R2' ? 'selected' : ''}>R2</option>
+    </select>
     ${cells}
     <button class="icon-btn" data-act="rcg-del" data-id="${g.id}">✕</button>
   </div>`;
 }
 
 VIEWS.report = function(){
-  const grades = state.reportGrades || [];
+  const report = state.reportTab || 'R1';
+  const allGrades = state.reportGrades || [];
+  const grades = allGrades.filter(g => (g.report || 'R1') === report);
   const gradeRows = grades.length ? grades.map(rcgRowHTML).join('') : '';
 
+  const r1Count = allGrades.filter(g => (g.report || 'R1') === 'R1').length;
+  const r2Count = allGrades.filter(g => g.report === 'R2').length;
+
+  const tabsHTML = `
+    <div class="day-tabs" style="margin-bottom:12px">
+      <button class="day-tab ${report==='R1'?'active':''}" data-act="report-tab" data-tab="R1">📘 Report 1（${r1Count} 筆）</button>
+      <button class="day-tab ${report==='R2'?'active':''}" data-act="report-tab" data-tab="R2">📗 Report 2（${r2Count} 筆）</button>
+    </div>`;
+
   const gradeTable = grades.length ? `
-    <div class="scroll-x"><div style="min-width:700px">
+    <div class="scroll-x"><div style="min-width:760px">
       <div class="rcg-row rcg-head">
-        <div>評估名稱</div><div>科目</div><div>類型</div>
+        <div>評估名稱</div><div>科目</div><div>類型</div><div style="text-align:center">報表</div>
         <div style="text-align:center">A/I</div><div style="text-align:center">B/II</div>
         <div style="text-align:center">C/III</div><div style="text-align:center">D/IV</div>
         <div style="text-align:center">E/V</div><div></div>
       </div>
       ${gradeRows}
     </div></div>`
-    : `<div class="empty"><b>尚無評估成績</b>先在上方新增一筆評估。</div>`;
+    : `<div class="empty"><b>${report} 尚無評估成績</b>先在上方新增一筆評估，或切換到其他 Report。</div>`;
 
   const bounds4 = [[28,'7','卓越'],[24,'6','優秀'],[19,'5','良好'],[15,'4','滿意'],[10,'3','基本'],[6,'2','不足'],[0,'1','入門']];
   const bounds5 = [[44,'7','卓越'],[38,'6','優秀'],[30,'5','良好'],[24,'4','滿意'],[16,'3','基本'],[10,'2','不足'],[0,'1','入門']];
@@ -3002,28 +3143,37 @@ VIEWS.report = function(){
       </div>`).join('')}
     </div>`;
 
+  const r2Note = report === 'R2' ? `
+    <div class="tiny muted" style="margin-top:8px;line-height:1.65;padding:8px 12px;background:var(--surface-2);border-radius:8px">
+      <b style="color:var(--text)">R2 Final OA 計算：</b>
+      (R1 Actual OA + R2 Predicted OA) / 2 — R1 Actual OA 需在 Report 1 頁面手動填寫。
+      若 R1 Actual OA 未填，R2 Final OA 顯示「—」。
+    </div>` : '';
+
   return `
-  <div class="grid g-4" id="rcStats" style="margin-bottom:14px">${rcStatsHTML()}</div>
+  ${tabsHTML}
+  <div class="grid g-4" id="rcStats" style="margin-bottom:14px">${rcStatsHTML(report)}</div>
 
   <div class="card" style="margin-bottom:12px">
     <div class="card-head">
-      <div class="card-title">📝 單次評估成績</div>
+      <div class="card-title">📝 ${report} 評估成績</div>
       <span class="tiny muted">一般科目 0–8 · Biotech Main 0–10 · Biotech Lab 0–5</span>
     </div>
     <div class="form-row" style="margin-bottom:12px">
       <input class="input" id="rcgNewName" placeholder="評估名稱 e.g. Statistics" style="flex:1 1 240px">
       <select class="input" id="rcgNewSubj" style="flex:0 0 150px">${RC_SUBJECTS.map(s => `<option value="${s.key}">${s.key}</option>`).join('')}</select>
-      <button class="btn btn-primary" data-act="rcg-add">＋ 新增評估</button>
+      <button class="btn btn-primary" data-act="rcg-add">＋ 新增評估（${report}）</button>
     </div>
     ${gradeTable}
   </div>
 
   <div class="card" style="margin-bottom:12px">
     <div class="card-head">
-      <div class="card-title">💯 科目 Criterion 彙總</div>
-      <span class="tiny muted">Biotech 已合併 Main + Lab 為單一成績</span>
+      <div class="card-title">💯 ${report} 科目 Criterion 彙總</div>
+      <span class="tiny muted">${report === 'R1' ? 'Predicted + Actual OA' : 'R1 → R2 Final OA'}</span>
     </div>
-    <div id="rcSummary">${rcSummaryHTML()}</div>
+    <div id="rcSummary">${rcSummaryHTML(report)}</div>
+    ${r2Note}
   </div>
 
   <div class="card">
@@ -3035,8 +3185,8 @@ VIEWS.report = function(){
     <div class="tiny muted" style="margin-top:10px;line-height:1.65">
       <b style="color:var(--text)">Biotech 換算方式：</b>
       Main 5 個 Criterion（I–V）每項 0–10，總分 50；
-      Lab 4 個 Criterion（Self Management / Collaboration / Time Management / Lab Safety）每項原始 0–5，總分 20，將每項乘以 1.6 換成 IB MYP 8 分制（每項 0–8，總分 32），再依 50/32 比例換成 50 分制。
-      兩者皆有數據時取平均作為 Biotech 最終成績；只有一邊有數據時直接用該邊。
+      Lab 4 個 Criterion 每項原始 0–5，總分 20，每項 ×1.6 換成 8 分制（總分 32），再依 50/32 換成 50 分制。
+      兩者皆有數據時取平均；只有一邊時直接用該邊。
     </div>
   </div>`;
 };
@@ -3588,8 +3738,7 @@ VIEWS.guide = function(){
   ${sec('二、複習計時怎麼用', '記錄每次複習的實際時長', tbl(
     ['步驟', '動作', '目的'],
     [
-      ['1️⃣ 開始', '進入「複習計時」頁，選科目（選填）', '方便日後統計',
-      ],
+      ['1️⃣ 開始', '進入「複習計時」頁，選科目（選填）', '方便日後統計'],
       ['2️⃣ 計時', '按「▶ 開始複習」，可隨時暫停 / 繼續', '真實反映投入時間'],
       ['3️⃣ 完成', '按「✓ 完成並記錄」存成當天紀錄', '累積熱力圖'],
       ['4️⃣ 回顧', '在熱力圖上點任何一天可看該日細節', '掌握節奏、避免間斷'],
@@ -3625,13 +3774,15 @@ VIEWS.guide = function(){
       ['14 天內截止', '主控台會自動提醒', '不再錯過 deadline']
     ]))}
 
-  ${sec('六、成績單與 Biotech Lab', 'MYP 換算', tbl(
+  ${sec('六、成績單與 Biotech Lab', 'MYP 換算 · R1 / R2 雙報表', tbl(
     ['項目', '說明'],
     [
+      ['Report 1', '學期中預測成績 + 可填 Actual OA（1–7）'],
+      ['Report 2', '學期末預測 + Final OA，計算為 (R1 OA + R2 Predicted) / 2'],
+      ['R1 OA 取值', '需在 Report 1 頁面手動填寫 Actual OA（1–7），未填時 R2 Final OA 顯示「—」'],
       ['一般科目', '4 個 Criterion，每項 0–8，總分 32'],
       ['Biotech Main', '5 個 Criterion（I–V），每項 0–10，總分 50'],
-      ['Biotech Lab', '4 個 Criterion（Self Management／Collaboration／Time Management／Lab Safety），每項原始 0–5，總分 20'],
-      ['Lab → 8 分制', '每項 × 1.6，變成每項 0–8，總分 32（IB MYP 8 分制）'],
+      ['Biotech Lab', '4 個 Criterion，每項原始 0–5，×1.6 換成 8 分制（總分 32）'],
       ['Lab → 50 分制', '32 分制 → 依 50/32 換算為 50 分制'],
       ['Biotech 合併', '(Main 50分制 + Lab 50分制) / 2 → 對應 1–7 等級']
     ]))}
@@ -3760,7 +3911,7 @@ VIEWS.settings = function(){
 
   <div class="card">
     <div class="card-head"><div class="card-title">ℹ️ 關於</div></div>
-    <div class="kv"><span>版本 Version</span><b>3.10（複習計時 + 熱力圖）</b></div>
+    <div class="kv"><span>版本 Version</span><b>3.11（成績單 R1 / R2）</b></div>
     <div class="kv"><span>適用 For</span><b>IB MYP Grade 9</b></div>
     <div class="kv"><span>儲存 Storage</span><b>Local + Cloud</b></div>
   </div>`;
@@ -3797,7 +3948,6 @@ function render(){
   const t = new Date();
   $('#todayDate').textContent = `${t.getFullYear()}/${pad(t.getMonth()+1)}/${pad(t.getDate())} 週${WD[t.getDay()]}`;
 
-  /* 清掉舊的 per-view style，避免累積 */
   $$('#viewHost style[data-view-style]').forEach(s => s.remove());
 
   $('#viewHost').innerHTML = VIEWS[state.view] ? VIEWS[state.view]() : '';
@@ -4116,6 +4266,12 @@ document.addEventListener('click', e => {
     }
     case 'fb-del': { if (!confirm('刪除此反饋？')) break; state.feedback = state.feedback.filter(x => x.id !== el.dataset.id); save(); render(); break; }
 
+    /* ---------- 成績單 R1 / R2 ---------- */
+    case 'report-tab': {
+      state.reportTab = el.dataset.tab;
+      save(); render();
+      break;
+    }
     case 'rcg-add': {
       const name = $('#rcgNewName').value.trim();
       if (!name){ $('#rcgNewName').focus(); return; }
@@ -4125,10 +4281,11 @@ document.addEventListener('click', e => {
       state.reportGrades.push({
         id: uid(), name, subject: subj,
         variant: def && def.variants ? 'main' : null,
-        scores: [null, null, null, null, null]
+        scores: [null, null, null, null, null],
+        report: state.reportTab || 'R1'
       });
       save(); render();
-      toast('✅ 已新增評估');
+      toast(`✅ 已新增 ${state.reportTab || 'R1'} 評估`);
       break;
     }
     case 'rcg-del': { state.reportGrades = (state.reportGrades || []).filter(x => x.id !== el.dataset.id); save(); render(); break; }
@@ -4423,7 +4580,6 @@ document.addEventListener('click', e => {
 });
 
 document.addEventListener('input', e => {
-  /* 複習備註：即時同步，不 render 避免失焦 */
   if (e.target.dataset && e.target.dataset.act === 'review-note'){
     if (!state.reviewTimer) state.reviewTimer = { running:false, startedAt:null, accumulated:0, subject:'', note:'' };
     state.reviewTimer.note = e.target.value;
@@ -4529,6 +4685,31 @@ document.addEventListener('change', e => {
     if (!state.reviewTimer) state.reviewTimer = { running:false, startedAt:null, accumulated:0, subject:'', note:'' };
     state.reviewTimer.subject = el.value;
     save();
+    return;
+  }
+
+  /* 成績單 R1 / R2 切換 */
+  if (act === 'rcg-report'){
+    const g = (state.reportGrades || []).find(x => x.id === el.dataset.id);
+    if (g){
+      g.report = el.value;
+      save(); render();
+    }
+    return;
+  }
+  /* R1 Actual OA 輸入 */
+  if (act === 'rcg-actual-oa'){
+    const subj = el.dataset.subject;
+    const raw = el.value.trim();
+    if (!state.actualOA) state.actualOA = {};
+    if (raw === '') state.actualOA[subj] = null;
+    else {
+      let v = parseInt(raw, 10);
+      if (isNaN(v)) v = null;
+      else v = Math.max(1, Math.min(7, v));
+      state.actualOA[subj] = v;
+    }
+    save(); render();
     return;
   }
 
@@ -4642,7 +4823,7 @@ document.addEventListener('touchstart', e => {
 }, {passive:true});
 
 /* =====================================================================
-   8b. CmdK  （修復 Bug 1 & 2）
+   8b. CmdK  （含 Bug 1 & 2 修復）
    ===================================================================== */
 const CmdK = {
   overlay: null, input: null, list: null, filtered: [], activeIdx: 0,
@@ -4663,7 +4844,7 @@ const CmdK = {
     {id:'act-sync',      icon:'🔄', label:'立即同步 Sync now',      hint:'sync',  run: () => Cloud.sync()},
     {id:'act-push',      icon:'⬆️', label:'上傳本地 Push',          hint:'',      run: () => Cloud.forcePush()},
     {id:'act-pull',      icon:'⬇️', label:'下載雲端 Pull',          hint:'',      run: () => Cloud.forcePull()},
-    /* 修復 Bug 2：匯出前先切到 settings 頁，等 DOM 渲染後再點按鈕 */
+    /* Bug 2 修復：先切到 settings 頁，等 DOM 渲染後再點按鈕 */
     {id:'act-export',    icon:'💾', label:'匯出 JSON Export',       hint:'',      run: () => {
       state.view = 'settings'; save(); render();
       setTimeout(() => {
@@ -4700,7 +4881,7 @@ const CmdK = {
     const q = (this.input.value || '').trim().toLowerCase();
     let items = [...this.commands];
 
-    /* 修復 Bug 1：動態命令檢測到就直接 return，不走後面的 filter */
+    /* Bug 1 修復：動態命令檢測到就直接 return，不走後面的 filter */
     if (q.startsWith('todo ') || q.startsWith('add ')){
       const text = q.replace(/^(todo|add)\s+/i, '').trim();
       if (text){
